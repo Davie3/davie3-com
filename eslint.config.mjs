@@ -14,7 +14,7 @@ export default defineConfig(
 
   // Global ignores
   {
-    ignores: ['node_modules/**', '.next/**', 'out/**', 'build/**', 'next-env.d.ts'],
+    ignores: ['node_modules/**', '.next/**', 'out/**', 'build/**', '.vercel/**', 'next-env.d.ts'],
   },
 
   // Main source files - strict TypeScript checking
