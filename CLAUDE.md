@@ -41,10 +41,12 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.
 - New env vars: add to `src/env.ts` and `.env.example`.
+- Keep docs current: in the same change, update this file, [ARCHITECTURE.md](./ARCHITECTURE.md) or [README.md](./README.md) whenever what they describe changes (commands, structure, stack, flows, config, known issues).
 
 ## Git and dependencies
 
 - Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`.
+- No AI attribution in commits, PRs or comments: no `Co-Authored-By: Claude …`, no "Generated with Claude Code" lines.
 - Direct dependencies use exact versions (no `^`/`~`). Commit `package-lock.json`.
 - Renovate (`renovate.json`) handles updates: 7-day cooldown, minor/patch automerge, majors need review. Don't bump deps unless asked.
 - Node and npm are pinned in `.mise.toml`, `.nvmrc` and `engines`.
