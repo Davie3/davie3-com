@@ -1,330 +1,115 @@
-# Architecture Documentation
+# Architecture
 
-Detailed architecture reference for this Next.js personal website.
+How davie3.com is built. For agent working rules, see [CLAUDE.md](./CLAUDE.md).
 
-## Tech Stack
+## Stack
 
-- **Framework:** Next.js 16 with App Router
-- **Language:** TypeScript with strict mode
-- **UI:** React 19, Tailwind CSS 4, Framer Motion
-- **Deployment:** Vercel with Cloudflare CDN
-- **Analytics:** Cloudflare Web Analytics, Vercel Analytics & Speed Insights
+| Area      | Choice                                                                |
+| --------- | --------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router), React 19                                     |
+| Language  | TypeScript 6, strict                                                  |
+| Styling   | Tailwind CSS 4 (`@tailwindcss/postcss`), CSS variables, `motion`      |
+| Forms     | react-hook-form + Zod, Cloudflare Turnstile, SendGrid                 |
+| Testing   | Vitest (node environment, `src/**/*.test.ts`)                         |
+| Hosting   | Vercel, with Cloudflare in front (DNS, CDN, Web Analytics, Turnstile) |
+| Analytics | Cloudflare Web Analytics, Vercel Analytics, Vercel Speed Insights     |
+| Toolchain | Node 24 and npm 12, pinned in `.mise.toml`, `.nvmrc` and `engines`    |
 
-## Runtime Requirements
+## Directory layout
 
-- Node.js: 24.x
-- npm: >=10.0.0
-
-Enforced via `engines` field in package.json.
-
-## Common Commands
-
-### Development
-
-```bash
-npm run dev   # Start dev server with Turbopack
-npm run build # Full production build (format:check → lint → type-check → build)
-npm run start # Start production server
-```
-
-### Code Quality
-
-```bash
-npm run lint         # Run ESLint
-npm run type-check   # TypeScript type checking (no emit)
-npm run format       # Format all files with Prettier
-npm run format:check # Check formatting without changes
-npm run fix          # Run format + lint --fix
-```
-
-## Dependency Management
-
-### Version Strategy
-
-- **All Direct Dependencies:** Exact pinning (no `^`/`~`)
-- **Toolchain:** Node and npm pinned in `.mise.toml` and `.nvmrc` (npm also in `engines`)
-- **Updates:** Self-hosted Renovate (`renovate.json`), grouped by ecosystem (Next, React, ESLint, Prettier, Tailwind, Vitest)
-
-### Rationale
-
-- **Reproducibility:** Exact pins mean weekly lock file maintenance only moves transitive deps
-- **Supply chain:** 7-day cooldown in Renovate (`minimumReleaseAge`) and npm (`min-release-age` in `.npmrc`)
-- **Stability:** Minor/patch PRs automerge once the Vercel check passes; majors wait for review
-- **Safety:** Renovate runs `npm run fix` on every branch, and the Vercel build runs tests, lint and type-check
-
-### Lock File Discipline
-
-- Always commit `package-lock.json`
-- Run `npm install` after pulling changes
-- CI/CD validates compatibility
-
-### Component Library Strategy
-
-- **Current:** No component library. UI primitives in `src/components/ui/` are
-  hand-built — they are cohesive, accessible (ARIA, focus management), and match
-  the "Midnight Industrial" palette exactly. At the current scope this is simpler
-  than adopting and customizing a library.
-- **Icon libraries (both intentional, not redundant):**
-  - `lucide-react` — UI glyphs (arrows, mail, stars, etc.)
-  - `react-icons` — brand logos Lucide lacks (GitHub, X, Bluesky, Twitch, …),
-    used only in `src/utils/social-icons.tsx`
-- **When to revisit:** adopt **shadcn/ui** (Radix + Tailwind, copy-paste, React 19
-  compatible — best fit for this stack) once complex primitives are needed:
-  Dialog, Select, Dropdown, Tabs, Tooltip, Popover, or a data table. Until then,
-  keep building bespoke components.
-
-## File Organization
-
-```
+```text
 src/
-├── app/                    # Next.js App Router pages
-│   ├── api/contact/       # Contact form API route
-│   └── [page]/            # Page routes with layout.tsx, page.tsx, etc.
+├── app/
+│   ├── page.tsx, about/, portfolio/, contact/, privacy/   Pages
+│   ├── api/contact/route.ts                               Contact form endpoint
+│   ├── llms-full.txt/route.ts                             Static LLM-readable site dump
+│   ├── robots.ts, sitemap.ts                              From seo-automation-config.ts
+│   ├── not-found.tsx, layout.tsx, globals.css
 ├── components/
-│   ├── analytics/         # Analytics providers
-│   ├── forms/             # Form components with validation
-│   ├── layout/            # Header, footer, navigation, sidebars
-│   ├── seo/               # Structured data, metadata
-│   └── ui/                # Reusable UI components
+│   ├── analytics/   Cloudflare + Vercel beacons, AnalyticsProvider
+│   ├── forms/       contact-form.tsx
+│   ├── layout/      Header, footer, nav, sidebars
+│   ├── seo/         JSON-LD (structured-data.tsx)
+│   └── ui/          Hand-built primitives (button, card, input, alert, …)
 ├── constants/
-│   ├── config/            # Configuration files (*-config.ts)
-│   └── pages/             # Page-specific constants
-├── hooks/                 # Custom React hooks
+│   ├── config/      *-config.ts: SEO, nav, redirects, animation, email, APIs
+│   ├── pages/       *-page.ts: page copy
+│   └── shared.ts, urls.ts, site-metadata.ts, ui-components.ts
+├── hooks/           use-focus-trap, use-lock-body (mobile nav)
 ├── lib/
-│   └── utils/             # Utility functions (*-utils.ts)
-├── types/                 # TypeScript type definitions (*-types.ts)
-└── env.ts                 # Environment variable validation
+│   ├── fonts.ts     next/font: DM Serif Display, IBM Plex Sans, Bebas Neue
+│   └── utils/       sanitize, email-template, date, class (cn), canvas/particles
+├── templates/email/ contact-form.html
+├── types/           *-types.ts: Zod schemas and inferred types
+└── env.ts           Environment validation
+public/              icons/, images/, llms.txt
 ```
 
-## Key Architectural Patterns
+## Rendering
 
-### Environment Variables
+- Pages are server components. Client components (`'use client'`) are the interactive leaves: layout chrome (sidebars, nav links, footer, mobile nav), form controls, error pages, the animated background and analytics.
+- `app-header.tsx` stays a server component and loads the mobile nav with `next/dynamic` (`ssr: false`).
+- `ClientLayout` wraps page content in Motion's `AnimatePresence` for page transitions.
+- The root layout adds JSON-LD, a skip link and [speculation rules](https://developer.mozilla.org/docs/Web/API/Speculation_Rules_API) that prerender `/about` and `/portfolio` and prefetch `/contact` and `/privacy`.
 
-Location: `src/env.ts`
+### Data fetching
 
-- Zod validation for all environment variables
-- Separate server/client schemas
-- Build-time validation prevents runtime errors
-- Type-safe access via `getServerEnv()` and `getClientEnv()`
+The portfolio page fetches the GitHub repos API on the server with `next: { revalidate: 3600, tags: ['github-repos'] }` (interval from `github-config.ts`), validates the response with `GITHUB_REPO_SCHEMA`, and returns an empty list on failure. `portfolio/error.tsx` and `loading.tsx` cover the route.
 
-### Configuration System
+`llms-full.txt` is `force-static` with hourly revalidation and is assembled from the same page constants as the site, so it never drifts from the pages.
 
-Location: `src/constants/config/`
+## Environment
 
-- Centralized configuration files
-- Type-safe with TypeScript
-- Organized by domain (SEO, GitHub, social, navigation, animation)
-- Referenced throughout application
+`src/env.ts` validates variables with Zod:
 
-### Type System
+- **Client** (`NEXT_PUBLIC_*`): validated at build time on the server; a missing `NEXT_PUBLIC_TURNSTILE_SITE_KEY` fails the build. Exposed as the `env` object.
+- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call and throws in the browser.
+- **Analytics**: `NEXT_PUBLIC_ENABLE_ANALYTICS` overrides the default, which is on for Vercel production and preview and off locally.
 
-Location: `src/types/`
+`.env.example` lists every variable.
 
-- **Prefer `type` over `interface`** (enforced by ESLint)
-- Comprehensive Zod schemas for runtime validation
-- Type inference via `z.infer<typeof Schema>`
-- Domain-separated type files
-- Use `readonly` for immutability
+## Contact form
 
-### Component Structure
+1. `contact-form.tsx` validates with react-hook-form and the shared `CONTACT_FORM_FIELDS` schema from `form-types.ts`, then posts the fields and a Turnstile token to `/api/contact`.
+2. The route re-validates with the same schema plus `token`, then verifies the token with Cloudflare's siteverify endpoint.
+3. `sanitizeToPlainText()` (sanitize-html, all tags removed, entities decoded) cleans every field. This plain text is used for the subject, reply-to and text body.
+4. `escapeHtml()` is applied only where values are interpolated into `templates/email/contact-form.html`.
+5. SendGrid sends the email. Errors return a generic message from `api-error-messages.ts`.
 
-Standard order:
+API functions have a 10s `maxDuration` (`vercel.json`).
 
-1. `'use client'` directive (when needed)
-2. React/Next.js imports
-3. Third-party library imports
-4. Internal utilities and hooks
-5. Components
-6. Type imports (with `type` keyword)
-7. Constants
-8. Component props type
-9. Framer Motion variants (if animated)
-10. Component function
+## Security
 
-### Naming Conventions
+- **CSP** (`next.config.ts`, every route): allowlists Cloudflare (Insights, Turnstile, `/cdn-cgi/`) and Vercel (Live, Analytics) hosts. Not nonce-based: `script-src` allows `'unsafe-inline'` and `'unsafe-eval'`; `style-src` allows `'unsafe-inline'`. Add any new third-party host here.
+- **Headers** (`vercel.json`): HSTS (preload), `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, and `no-store` on `/api/*`. Immutable caching on `/images`, `/icons` and `/_next/static`.
+- **Input**: Zod at the boundary, Turnstile against bots, sanitization as above.
+- **Redirects**: defined in `constants/config/redirect-config.ts` and applied by `next.config.ts`.
 
-- **Files:** kebab-case (component-name.tsx, utility-name.ts)
-- **Components:** PascalCase
-- **Functions:** camelCase
-- **Constants:** UPPER_SNAKE_CASE
-- **Config files:** \*-config.ts
-- **Type files:** \*-types.ts
-- **Utility files:** \*-utils.ts
+## Styling
 
-## Security Architecture
+- Theme "Midnight Industrial": colors are CSS variables in `:root` in `globals.css` (`--color-navy*`, `--color-electric-cyan`, `--color-safety-orange`, `--color-cream`, `--color-silver`, plus semantic aliases). A `prefers-contrast: high` block brightens them.
+- Shared classes (`.glass`, `.section-label`, keyframes and `animate-*` helpers) live in `globals.css`.
+- `tailwind.config.ts` maps the CSS variables to Tailwind color names, but Tailwind 4 only reads a JS config through `@config`, which `globals.css` doesn't have. See the README's known issues.
+- `cn()` merges classes (clsx + tailwind-merge). Prettier sorts Tailwind classes.
+- Motion (`motion/react`) is used in the sidebars, `ClientLayout`, `PageWrapper` and the contact form; shared variants and delays are in `animation-config.ts`. Animations respect `prefers-reduced-motion`.
+- `AnimatedBackground` is a canvas starfield: pre-rendered star sprites, viewport culling, `requestAnimationFrame`, parallax layers.
+- Images use `next/image`, served as AVIF or WebP.
 
-### Input Sanitization
+## UI components
 
-Location: `src/lib/utils/sanitize.ts`, used by `src/app/api/contact/route.ts` and `src/lib/utils/email-template.ts`
+There is no component library. The primitives in `components/ui/` are small, accessible and themed. Two icon sets are used on purpose: `lucide-react` for UI glyphs and `react-icons` for brand logos (only in `src/utils/social-icons.tsx`). If complex primitives are needed (dialog, select, tabs, popover), adopt shadcn/ui at that point.
 
-1. `sanitizeToPlainText()` - `sanitize-html` strips every tag and attribute, then entities are decoded back to plain text. Used for the subject, reply-to and plain-text body.
-2. `escapeHtml()` - Escapes values only where they're inserted into the HTML email template.
+## Code standards
 
-Applied to all user input before email send.
+Enforced by ESLint (`typescript-eslint` strictTypeChecked + stylisticTypeChecked, Next, React Hooks, jsx-a11y, import-x) and Prettier (100 cols, single quotes, Tailwind/packagejson/sh plugins):
 
-### CAPTCHA Protection
+- `type` over `interface`, `import type`, no `any`, no non-null assertions.
+- Import groups: external → `@/` internal → relative → types, alphabetized, with blank lines between groups.
+- File suffixes: `*-config.ts`, `*-page.ts`, `*-types.ts`; kebab-case filenames; `UPPER_SNAKE_CASE` constants.
+- Functions with several parameters take one object parameter and return one object (RO-RO).
 
-- Cloudflare Turnstile on contact form
-- Client widget: `src/components/ui/turnstile-widget.tsx`
-- Server validation in API route
+## Dependencies and CI
 
-### Security Headers
-
-Configured in:
-
-- `next.config.ts` - CSP headers
-- `vercel.json` - Additional security headers (X-Frame-Options, HSTS, etc.)
-
-### Content Security Policy
-
-Configured in `next.config.ts` and applied to every route. Allowlists the Cloudflare (Web Analytics, Turnstile) and Vercel (Live, Analytics) hosts the site loads from. No nonces: `script-src` allows `'unsafe-inline'` and `'unsafe-eval'`, and `style-src` allows `'unsafe-inline'`.
-
-## Data Fetching Patterns
-
-### Server Components (Preferred)
-
-```typescript
-export default async function Page() {
-  const data = await fetchData(); // Direct async
-  return <main>{/* render */}</main>;
-}
-```
-
-### ISR (Incremental Static Regeneration)
-
-Example: GitHub API integration in `src/app/portfolio/page.tsx`
-
-```typescript
-const response = await fetch(GITHUB_API, {
-  next: {
-    revalidate: 3600, // 1 hour
-    tags: ['github-repos'],
-  },
-});
-```
-
-### Error Handling
-
-- Error boundaries via `error.tsx`
-- Loading states via `loading.tsx`
-- Graceful degradation (return empty arrays on failure)
-
-## Styling System
-
-### Tailwind CSS 4
-
-- CSS variables for theming (defined in `globals.css`)
-- Custom color system (navy, electric-cyan, safety-orange, cream)
-- Glass morphism via `.glass` utility class
-- Custom animations in `tailwind.config.ts`
-
-### Framer Motion
-
-- Variant-based animations
-- Centralized configs in `animation-config.ts`
-- Respects `prefers-reduced-motion`
-
-### Class Utilities
-
-Use `cn()` from `class-utils.ts` for conditional class merging (clsx + tailwind-merge).
-
-## Performance Optimizations
-
-### Server/Client Boundaries
-
-- 90%+ server components
-- Client components only for interactivity
-- Dynamic imports for heavy components
-
-### Canvas Rendering
-
-`AnimatedBackground` component:
-
-- Sprite-based rendering (pre-rendered stars)
-- Viewport culling
-- `requestAnimationFrame` for 60fps
-- Layer-based parallax scrolling
-
-### Image Optimization
-
-- Next.js Image component
-- WebP format
-- Responsive sizes attribute
-- Lazy loading by default
-
-## TypeScript Standards
-
-- **Strict mode enabled**
-- **Zero `any` usage** (use `unknown` instead)
-- **Type-only imports:** `import type { Foo } from 'bar'`
-- **Zod for runtime validation** (env, forms, API responses)
-- **RO-RO pattern** for functions with multiple parameters
-
-## Import Order
-
-1. React and Next.js
-2. Third-party libraries
-3. Internal utilities and hooks
-4. Components
-5. Types (with `type` keyword)
-6. Constants
-
-## Git Conventions
-
-- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`
-- Pre-commit hooks (format + lint via husky/lint-staged)
-- First line <50 characters
-- Present tense: "Add feature" not "Added feature"
-- Co-authored commits include: `Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>`
-
-## Deployment
-
-### Vercel Configuration
-
-Location: `vercel.json`
-
-- Function timeouts (10s for API routes)
-- Caching headers
-- Security headers
-
-### Next.js Configuration
-
-Location: `next.config.ts`
-
-- CSP headers
-- Redirects (from `redirect-config.ts`)
-- Image optimization
-- Experimental features (View Transitions API)
-
-### Build Process
-
-```bash
-npm run build
-```
-
-Runs linting, type checking, and production build. See `package.json` for script details.
-
-Vercel CI/CD runs this automatically.
-
-## Contact Form Flow
-
-1. Client submits form with Turnstile token
-2. API route validates Turnstile with Cloudflare
-3. Input stripped to plain text (sanitize-html), then HTML-escaped where it enters the HTML template
-4. Email template generation (HTML + plain text)
-5. SendGrid API sends email
-6. Success/error response to client
-
-## Analytics Architecture
-
-Dual analytics setup:
-
-- **Cloudflare Web Analytics** - Privacy-focused, no cookies
-- **Vercel Analytics & Speed Insights** - Performance monitoring
-
-Controlled by `NEXT_PUBLIC_ENABLE_ANALYTICS` environment variable.
-
-Graceful degradation when blocked by browser extensions:
-
-- Error handlers suppress console errors
-- No impact on user experience
+- Direct dependencies are pinned exactly. Renovate updates them after a 7-day `minimumReleaseAge` (npm enforces the same through `min-release-age` in `.npmrc`). It runs `npm run fix` on each branch, automerges minor and patch updates once the Vercel check passes, and leaves majors for review.
+- Vercel runs `npm run build` (tests → lint → type-check → `next build`) on every push. There is no separate CI workflow.
+- Husky pre-commit hook: `npm run type-check`, then lint-staged (Prettier + `eslint --fix` on staged files).
