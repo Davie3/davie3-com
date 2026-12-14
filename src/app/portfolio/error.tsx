@@ -21,7 +21,7 @@ export default function Error({ error, reset }: ErrorProps): JSX.Element {
     <main className="container mx-auto max-w-4xl px-4 py-16">
       <section id="portfolio-error" className="text-center">
         <div className="mb-4 flex justify-center">
-          <CircleAlert className="text-destructive h-16 w-16" />
+          <CircleAlert className="h-16 w-16" />
         </div>
         <h1 className="mb-4 text-4xl font-bold">Failed to Load Portfolio</h1>
         <p className="mb-6 text-lg">
@@ -38,9 +38,7 @@ export default function Error({ error, reset }: ErrorProps): JSX.Element {
         {process.env.NODE_ENV === 'development' && (
           <details className="mt-8 text-left">
             <summary className="cursor-pointer text-sm">Error Details (Development)</summary>
-            <pre className="text-destructive mt-2 overflow-auto rounded p-4 text-xs">
-              {error.message}
-            </pre>
+            <pre className="mt-2 overflow-auto rounded p-4 text-xs">{error.message}</pre>
           </details>
         )}
       </section>

@@ -38,7 +38,7 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - Copy and config go in `src/constants/`, not inline in components.
 - Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`.
 - Tailwind 4 fails silently: an unknown class generates no CSS and raises no error, and `tailwind.config.*` is ignored without `@config`. Custom names (`text-electric-cyan`, `font-display`) work only if `globals.css` defines them in `@theme`. Check there first; otherwise reference the variable (`text-(--color-electric-cyan)`). Extend the theme in `@theme`, never a JS config.
-- Lint, types and build can't catch missing styles. After a styling change, check the result in the browser.
+- `npm run lint` fails on unknown, conflicting or runtime-built classes (`better-tailwindcss`); plain classes defined in `globals.css` are allowed automatically. Write full class names, not `animate-delay-${n}`. Don't silence the rule by adding names to its ignore list. Lint can't judge appearance, so check styling changes in the browser.
 - Animations: CSS keyframes in `globals.css` or `motion/react`; respect `prefers-reduced-motion`.
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.

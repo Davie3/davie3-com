@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { ANIMATE_DELAY_CLASSES } from '@/constants/config/animation-config';
 import { NAV_LINKS, type NavLink } from '@/constants/config/navigation-config';
 
 import { NavLink as ClientNavLink } from './nav-link';
@@ -36,7 +37,7 @@ export function AppHeader(): JSX.Element {
         <div className="hidden md:block">
           <ul className="flex items-center gap-4">
             {NAV_LINKS.map((link: NavLink, index) => (
-              <li key={link.name} className={`nav-item animate-delay-${(index + 1).toString()}`}>
+              <li key={link.name} className={`nav-item ${ANIMATE_DELAY_CLASSES[index]}`}>
                 <ClientNavLink
                   href={link.href}
                   target={link.openInNewTab ? '_blank' : undefined}

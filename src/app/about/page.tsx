@@ -116,7 +116,7 @@ export default function AboutPage(): JSX.Element {
           <p>{ABOUT_CONTENT.EXPERIENCE_SUBTITLE}</p>
         </div>
 
-        <div className="timeline-track relative space-y-12">
+        <div className="relative space-y-12">
           {EXPERIENCES.map((exp) => (
             <div
               key={`${exp.company}-${exp.role}-${exp.period}`}

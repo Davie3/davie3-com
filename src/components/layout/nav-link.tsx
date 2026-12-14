@@ -22,11 +22,7 @@ export function NavLink({ href, children, target, rel, className }: NavLinkProps
       href={href}
       target={target}
       rel={rel}
-      className={`${className ?? ''} ${
-        isActive
-          ? 'text-blue-accent bg-navy-accent/50'
-          : 'text-slate-light hover:text-blue-accent hover:bg-navy-accent/30'
-      }`}
+      className={className}
       aria-current={isActive ? 'page' : undefined}
     >
       {children}

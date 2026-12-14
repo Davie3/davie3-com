@@ -101,7 +101,9 @@ There is no component library. The primitives in `components/ui/` are small, acc
 
 ## Code standards
 
-Enforced by ESLint (`typescript-eslint` strictTypeChecked + stylisticTypeChecked, Next, React Hooks, jsx-a11y, import-x) and Prettier (100 cols, single quotes, Tailwind/packagejson/sh plugins):
+Enforced by ESLint (`typescript-eslint` strictTypeChecked + stylisticTypeChecked, Next, React Hooks, jsx-a11y, import-x, better-tailwindcss) and Prettier (100 cols, single quotes, Tailwind/packagejson/sh plugins):
+
+- Tailwind classes: `better-tailwindcss` correctness rules fail on unknown, conflicting or runtime-built classes, reading the theme from `globals.css`. Plain classes defined in `globals.css` are allowed automatically (`eslint.config.mjs` reads their names from the file).
 
 - `type` over `interface`, `import type`, no `any`, no non-null assertions.
 - Import groups: external → `@/` internal → relative → types, alphabetized, with blank lines between groups.

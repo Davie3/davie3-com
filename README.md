@@ -36,10 +36,6 @@ npm run build # Tests → lint → type-check → production build
 
 Dependencies are pinned exactly and updated by Renovate. See [ARCHITECTURE.md](./ARCHITECTURE.md) for how the site is built.
 
-## Known Issues
-
-- `eslint-plugin-tailwindcss` isn't used because it only supports Tailwind 3.
-
 ## License
 
 All rights reserved. Copyright David Griffin.
