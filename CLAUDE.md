@@ -16,7 +16,7 @@ Before finishing a change, run `npm run fix`, `npm run type-check` and `npm run 
 
 ## Next.js docs
 
-Next.js changes faster than training data. Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js-specific code.
+This Next.js version has breaking changes from your training data: APIs, conventions and file structure may differ. Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices. (`agentRules: false` in `next.config.ts` stops `next dev` from generating an `AGENTS.md` with this same advice.)
 
 ## Layout
 
@@ -37,6 +37,8 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - kebab-case filenames; named exports for components (routes use the default exports Next requires); explicit `JSX.Element` return types.
 - Copy and config go in `src/constants/`, not inline in components.
 - Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`.
+- Tailwind 4 fails silently: an unknown class generates no CSS and raises no error, and `tailwind.config.*` is ignored without `@config`. Custom names (`text-electric-cyan`, `font-display`) work only if `globals.css` defines them in `@theme`. Check there first; otherwise reference the variable (`text-(--color-electric-cyan)`). Extend the theme in `@theme`, never a JS config.
+- `npm run lint` fails on unknown, conflicting or runtime-built classes (`better-tailwindcss`); plain classes defined in `globals.css` are allowed automatically. Write full class names, not `animate-delay-${n}`. Don't silence the rule by adding names to its ignore list. Lint can't judge appearance, so check styling changes in the browser.
 - Animations: CSS keyframes in `globals.css` or `motion/react`; respect `prefers-reduced-motion`.
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.

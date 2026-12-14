@@ -1,12 +1,25 @@
+import { readFileSync } from 'node:fs';
+
 import eslint from '@eslint/js';
 import nextPlugin from '@next/eslint-plugin-next';
 import prettier from 'eslint-config-prettier';
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import importPlugin from 'eslint-plugin-import-x';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import prettierPlugin from 'eslint-plugin-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+
+// Class names declared in globals.css, as exact-match patterns.
+const globalsCssClasses = [
+  ...new Set(
+    readFileSync(`${import.meta.dirname}/src/app/globals.css`, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/\.([a-z_][\w-]*)/gi)
+      .map((m) => `^${m[1]}$`),
+  ),
+];
 
 export default defineConfig(
   // Base ESLint recommended rules
@@ -109,6 +122,23 @@ export default defineConfig(
           },
         },
       ],
+    },
+  },
+
+  // Tailwind class correctness. Tailwind 4 silently drops classes it doesn't
+  // know, so unknown/conflicting classes must fail lint instead.
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    extends: [betterTailwindcss.configs.correctness],
+    settings: {
+      'better-tailwindcss': {
+        entryPoint: 'src/app/globals.css',
+      },
+    },
+    rules: {
+      // Plain classes defined in globals.css (.glass, .card, …) are valid but
+      // unknown to Tailwind; allow exactly those.
+      'better-tailwindcss/no-unknown-classes': ['error', { ignore: globalsCssClasses }],
     },
   },
 

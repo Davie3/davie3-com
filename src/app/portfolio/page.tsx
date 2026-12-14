@@ -128,12 +128,10 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
               headingLevel="h1"
               className="mb-3"
             />
-            <p className="text-electric-cyan mb-4 text-xl font-semibold">
-              {PORTFOLIO_CONTENT.HERO_SUBTITLE}
-            </p>
+            <p className="mb-4 text-xl font-semibold">{PORTFOLIO_CONTENT.HERO_SUBTITLE}</p>
           </div>
 
-          <p className="text-silver max-w-3xl text-lg leading-relaxed md:text-xl">
+          <p className="max-w-3xl text-lg leading-relaxed md:text-xl">
             {PORTFOLIO_CONTENT.PAGE_INTRO}
           </p>
         </div>
@@ -166,28 +164,28 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
                     {/* Project header */}
                     <div className="mb-3">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display text-cream group-hover:text-electric-cyan mb-2 text-lg leading-tight transition-colors duration-300 md:text-xl">
+                        <h3 className="mb-2 text-lg leading-tight transition-colors duration-300 md:text-xl">
                           {project.name}
                         </h3>
                         <ExternalLink
                           size={14}
-                          className="group-hover:text-electric-cyan mt-1 shrink-0 opacity-0 transition-all duration-300 group-hover:opacity-100"
+                          className="mt-1 shrink-0 opacity-0 transition-all duration-300 group-hover:opacity-100"
                           aria-hidden="true"
                         />
                       </div>
-                      <p className="text-silver text-md line-clamp-2 leading-snug">
+                      <p className="line-clamp-2 leading-snug">
                         {project.description ?? PORTFOLIO_PAGE.PROJECT_NO_DESCRIPTION}
                       </p>
                     </div>
 
                     {/* Glowing separator */}
                     <div
-                      className="bg-electric-cyan/10 group-hover:bg-electric-cyan/30 mt-auto h-px transition-colors duration-300"
+                      className="mt-auto h-px transition-colors duration-300"
                       aria-hidden="true"
                     />
 
                     {/* Project footer - language + stats */}
-                    <div className="text-silver flex items-center gap-4 pt-3 text-xs">
+                    <div className="flex items-center gap-4 pt-3 text-xs">
                       {project.language && (
                         <div className="flex items-center gap-1.5">
                           <span
@@ -203,14 +201,14 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
                       <div className="flex items-center gap-1">
                         <Star
                           size={14}
-                          className="text-electric-cyan transition-transform duration-300 motion-safe:group-hover:scale-110"
+                          className="transition-transform duration-300 motion-safe:group-hover:scale-110"
                         />
                         <span className="font-medium">{project.stargazers_count}</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <GitFork
                           size={14}
-                          className="text-safety-orange transition-transform duration-300 motion-safe:group-hover:scale-110"
+                          className="transition-transform duration-300 motion-safe:group-hover:scale-110"
                         />
                         <span className="font-medium">{project.forks_count}</span>
                       </div>
@@ -221,14 +219,12 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
             })}
           </div>
         ) : (
-          <div className="border-electric-cyan/20 bg-navy-accent/20 border-2 p-12 text-center">
-            <div className="bg-safety-orange/20 border-safety-orange mx-auto mb-4 flex h-20 w-20 items-center justify-center border-4">
+          <div className="border-2 p-12 text-center">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center border-4">
               <span className="text-3xl">🔧</span>
             </div>
-            <h3 className="font-display text-cream mb-2 text-2xl">
-              {PORTFOLIO_PAGE.EMPTY_STATE_HEADING}
-            </h3>
-            <p className="text-silver text-lg">{PORTFOLIO_PAGE.EMPTY_STATE_MESSAGE}</p>
+            <h3 className="mb-2 text-2xl">{PORTFOLIO_PAGE.EMPTY_STATE_HEADING}</h3>
+            <p className="text-lg">{PORTFOLIO_PAGE.EMPTY_STATE_MESSAGE}</p>
           </div>
         )}
 
@@ -238,7 +234,7 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
             href="https://github.com/davie3"
             target="_blank"
             rel="noopener noreferrer"
-            className="group bg-electric-cyan text-navy hover:bg-safety-orange inline-flex items-center gap-3 px-8 py-4 text-lg font-semibold transition-all duration-300 hover:scale-105 active:scale-95"
+            className="group inline-flex items-center gap-3 px-8 py-4 text-lg font-semibold transition-all duration-300 hover:scale-105 active:scale-95"
           >
             <span>{PORTFOLIO_PAGE.VIEW_ALL_BUTTON}</span>
             <ExternalLink className="h-5 w-5 transition-transform duration-300 group-hover:scale-110" />

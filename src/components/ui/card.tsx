@@ -26,31 +26,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
           'motion-safe:hover:-translate-y-1',
 
           // Variant styles
-          variant === 'default' &&
-            cn(
-              'bg-navy-accent/40 border-electric-cyan/20 border-2',
-              'hover:border-electric-cyan/30',
-              'hover:shadow-[0_8px_30px_rgba(0,212,255,0.12)]',
-            ),
-          variant === 'glass' &&
-            cn(
-              'bg-navy-accent/30 border-electric-cyan/20 border-2 backdrop-blur-md',
-              'shadow-electric-cyan/5 shadow-lg',
-              'hover:border-electric-cyan/30 hover:shadow-electric-cyan/10',
-            ),
-          variant === 'elevated' &&
-            cn(
-              'bg-navy-accent/50 border-electric-cyan/30 border-2',
-              'shadow-electric-cyan/10 shadow-2xl',
-              'hover:shadow-electric-cyan/20',
-            ),
+          'border-2',
+          variant === 'default' && 'hover:shadow-[0_8px_30px_rgba(0,212,255,0.12)]',
+          variant === 'glass' && 'shadow-lg backdrop-blur-md',
+          variant === 'elevated' && 'shadow-2xl',
           variant === 'featured' &&
-            cn(
-              'bg-navy-accent/50 border-electric-cyan/35 border-2',
-              'shadow-[0_4px_20px_rgba(0,212,255,0.1)]',
-              'hover:border-electric-cyan/60',
-              'hover:shadow-[0_12px_40px_rgba(0,212,255,0.25)]',
-            ),
+            'shadow-[0_4px_20px_rgba(0,212,255,0.1)] hover:shadow-[0_12px_40px_rgba(0,212,255,0.25)]',
 
           className,
         )}

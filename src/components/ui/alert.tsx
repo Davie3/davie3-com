@@ -45,28 +45,13 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
           'relative rounded-lg border-2 p-4',
           'flex items-start gap-3',
           'animate-[slideIn_0.3s_ease-out]',
-
-          // Variant styles
-          variant === 'success' && cn('bg-electric-cyan/10 border-electric-cyan/30', 'text-cream'),
-          variant === 'error' && cn('bg-safety-orange/10 border-safety-orange/50', 'text-cream'),
-          variant === 'warning' && cn('bg-safety-orange/5 border-safety-orange/30', 'text-silver'),
-          variant === 'info' && cn('bg-navy-accent/60 border-electric-cyan/20', 'text-silver'),
-
           className,
         )}
         {...props}
       >
         {/* Icon */}
         <div className="mt-0.5 flex-shrink-0">
-          <Icon
-            className={cn(
-              'h-5 w-5',
-              variant === 'success' && 'text-electric-cyan',
-              variant === 'error' && 'text-safety-orange',
-              variant === 'warning' && 'text-safety-orange',
-              variant === 'info' && 'text-electric-cyan',
-            )}
-          />
+          <Icon className="h-5 w-5" />
         </div>
 
         {/* Content */}
@@ -76,14 +61,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
         {dismissible && (
           <button
             onClick={handleDismiss}
-            className={cn(
-              'flex-shrink-0 rounded p-1 transition-colors duration-200',
-              'hover:bg-white/10 focus:ring-2 focus:outline-none',
-              variant === 'success' && 'focus:ring-electric-cyan/50',
-              variant === 'error' && 'focus:ring-safety-orange/50',
-              variant === 'warning' && 'focus:ring-safety-orange/50',
-              variant === 'info' && 'focus:ring-electric-cyan/50',
-            )}
+            className="flex-shrink-0 rounded p-1 transition-colors duration-200 hover:bg-white/10 focus:ring-2 focus:outline-none"
             aria-label="Dismiss alert"
           >
             <X className="h-4 w-4" />

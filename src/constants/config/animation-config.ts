@@ -55,6 +55,18 @@ export const PAGE_ANIMATION = {
 } as const;
 
 /**
+ * Stagger classes defined in globals.css, indexed by position. Listed in full
+ * (not built as `animate-delay-${n}`) so tooling can see every class name.
+ */
+export const ANIMATE_DELAY_CLASSES = [
+  'animate-delay-1',
+  'animate-delay-2',
+  'animate-delay-3',
+  'animate-delay-4',
+  'animate-delay-5',
+] as const;
+
+/**
  * Page-specific animation stagger delays (in milliseconds)
  */
 export const PAGE_STAGGER_DELAYS = {

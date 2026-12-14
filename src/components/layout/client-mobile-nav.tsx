@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef, useCallback, type JSX } from 'react';
 import { createPortal } from 'react-dom';
 
+import { ANIMATE_DELAY_CLASSES } from '@/constants/config/animation-config';
 import { NAV_LINKS, type NavLink } from '@/constants/config/navigation-config';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { useLockBody } from '@/hooks/use-lock-body';
@@ -67,26 +68,18 @@ export function ClientMobileNav(): JSX.Element {
         </button>
         <nav className="mt-16">
           <ul className="flex flex-col items-center gap-6">
-            {NAV_LINKS.map((link: NavLink, index) => {
-              const isActive = pathname === link.href;
-              return (
-                <li
-                  key={link.name}
-                  className={`mobile-nav-item animate-delay-${(index + 1).toString()}`}
+            {NAV_LINKS.map((link: NavLink, index) => (
+              <li key={link.name} className={`mobile-nav-item ${ANIMATE_DELAY_CLASSES[index]}`}>
+                <Link
+                  href={link.href}
+                  target={link.openInNewTab ? '_blank' : undefined}
+                  rel={link.openInNewTab ? 'noopener noreferrer' : undefined}
+                  className="transition-colors-standard text-2xl"
                 >
-                  <Link
-                    href={link.href}
-                    target={link.openInNewTab ? '_blank' : undefined}
-                    rel={link.openInNewTab ? 'noopener noreferrer' : undefined}
-                    className={`transition-colors-standard text-2xl ${
-                      isActive ? 'text-electric-cyan' : 'text-cream hover:text-electric-cyan'
-                    }`}
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              );
-            })}
+                  {link.name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
       </div>
@@ -97,7 +90,7 @@ export function ClientMobileNav(): JSX.Element {
     <div className="md:hidden">
       <button
         onClick={toggleMenu}
-        className="focus:ring-electric-cyan relative z-50 cursor-pointer rounded-lg border-0 bg-transparent p-2 focus:ring-2 focus:outline-none"
+        className="relative z-50 cursor-pointer rounded-lg border-0 bg-transparent p-2 focus:ring-2 focus:outline-none"
         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={isOpen}
         aria-controls="mobile-menu"

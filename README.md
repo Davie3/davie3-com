@@ -36,11 +36,6 @@ npm run build # Tests → lint → type-check → production build
 
 Dependencies are pinned exactly and updated by Renovate. See [ARCHITECTURE.md](./ARCHITECTURE.md) for how the site is built.
 
-## Known Issues
-
-- `tailwind.config.ts` isn't loaded: Tailwind 4 needs `@config` (or an `@theme` block) in `globals.css`. Until that's fixed, utilities for the custom colors (`text-electric-cyan`, `bg-navy`, …) generate no CSS.
-- `eslint-plugin-tailwindcss` isn't used because it only supports Tailwind 3.
-
 ## License
 
 All rights reserved. Copyright David Griffin.

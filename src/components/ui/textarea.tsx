@@ -41,31 +41,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={cn(
             // Base styles
             'w-full rounded-lg px-4 py-3.5 font-medium',
-            'bg-navy-accent/50 backdrop-blur-sm',
+            'backdrop-blur-sm',
             'border-2 transition-all duration-200',
-            'text-cream placeholder:text-silver/50',
-            'min-h-[120px] resize-y outline-none',
+            'min-h-[120px] resize-y outline-none focus:ring-2',
 
             // Variant styles
-            variant === 'default' &&
-              cn(
-                'border-electric-cyan/20',
-                'focus:border-electric-cyan focus:ring-electric-cyan/30 focus:shadow-[0_0_12px_rgba(0,212,255,0.15)] focus:ring-2',
-                'hover:border-electric-cyan/40',
-              ),
-            variant === 'error' &&
-              cn(
-                'border-safety-orange/50',
-                'focus:border-safety-orange focus:ring-safety-orange/30 focus:ring-2',
-              ),
-            variant === 'success' &&
-              cn(
-                'border-electric-cyan/50',
-                'focus:border-electric-cyan focus:ring-electric-cyan/30 focus:ring-2',
-              ),
+            variant === 'default' && 'focus:shadow-[0_0_12px_rgba(0,212,255,0.15)]',
 
             // Disabled state
-            disabled && 'bg-navy-accent/30 cursor-not-allowed opacity-50',
+            disabled && 'cursor-not-allowed opacity-50',
 
             // Extra padding for char counter
             showCounter && 'pb-8',
@@ -91,22 +75,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {showCounter && props.id && (
           <div
             id={`${props.id}-char-count`}
-            className="text-silver/60 absolute right-3 bottom-2 font-mono text-xs"
+            className="absolute right-3 bottom-2 font-mono text-xs"
             aria-live="polite"
             aria-atomic="true"
           >
             {charCount}/{maxLength}
           </div>
         )}
-
-        {/* Focus glow effect */}
-        <div
-          className={cn(
-            'pointer-events-none absolute inset-0 rounded-lg transition-opacity duration-200',
-            'opacity-0 group-focus-within:opacity-100',
-            variant === 'error' ? 'bg-safety-orange/5' : 'bg-electric-cyan/5',
-          )}
-        />
       </div>
     );
   },

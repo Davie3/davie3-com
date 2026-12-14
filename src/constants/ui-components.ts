@@ -8,8 +8,7 @@ import { UI_MESSAGES } from './shared';
 /**
  * Skeleton component configuration
  */
-export const SKELETON_BASE_CLASSES =
-  'animate-pulse bg-gradient-to-r from-navy-light to-navy-accent' as const;
+export const SKELETON_BASE_CLASSES = 'animate-pulse bg-gradient-to-r' as const;
 
 export const SKELETON_VARIANTS = {
   text: 'h-4 w-full',
