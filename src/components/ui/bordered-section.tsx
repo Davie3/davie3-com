@@ -7,7 +7,6 @@ type BorderedSectionProps = {
   heading: string;
   headingLevel?: 'h2' | 'h3';
   borderSide?: 'left' | 'top';
-  borderColor?: 'safety-orange' | 'electric-cyan';
   children?: ReactNode;
   className?: string;
 };
@@ -17,7 +16,6 @@ export function BorderedSection({
   heading,
   headingLevel = 'h2',
   borderSide = 'left',
-  borderColor = 'safety-orange',
   children,
   className,
 }: BorderedSectionProps): JSX.Element {
@@ -29,20 +27,15 @@ export function BorderedSection({
         'pl-8',
         borderSide === 'left' && 'border-l-4',
         borderSide === 'top' && 'border-t-4 pt-8 pl-0',
-        borderColor === 'safety-orange' && 'border-safety-orange',
-        borderColor === 'electric-cyan' && 'border-electric-cyan',
         className,
       )}
     >
       {/* Section label */}
-      <span className="font-accent text-silver mb-2 block text-sm tracking-wider uppercase">
-        {label}
-      </span>
+      <span className="mb-2 block text-sm tracking-wider uppercase">{label}</span>
 
       {/* Section heading */}
       <HeadingTag
         className={cn(
-          'font-display text-cream',
           headingLevel === 'h2' && 'text-3xl md:text-4xl',
           headingLevel === 'h3' && 'text-2xl md:text-3xl',
         )}

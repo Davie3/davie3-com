@@ -41,7 +41,7 @@ export function ProjectCardSkeleton(): JSX.Element {
         </div>
         <Skeleton variant="text" count={3} className="mb-2" />
       </div>
-      <div className="border-navy-accent/30 flex items-center justify-between border-t pt-4">
+      <div className="flex items-center justify-between border-t pt-4">
         <Skeleton variant="rectangular" width="80px" height="24px" />
         <div className="flex items-center gap-4">
           <Skeleton variant="text" width="40px" />

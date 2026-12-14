@@ -141,12 +141,12 @@ export default function ContactForm(): JSX.Element {
       >
         <Card variant="elevated" className="mx-auto max-w-3xl">
           <CardContent className="space-y-6 py-12 text-center">
-            <div className="bg-electric-cyan/10 border-electric-cyan flex-center mx-auto h-20 w-20 rounded-lg border-2">
-              <CircleCheck className="text-electric-cyan h-10 w-10" />
+            <div className="flex-center mx-auto h-20 w-20 rounded-lg border-2">
+              <CircleCheck className="h-10 w-10" />
             </div>
             <div className="space-y-3">
-              <h3 className="font-display text-cream text-3xl">{CONTACT_FORM.SUCCESS_HEADING}</h3>
-              <p className="text-silver text-lg">{CONTACT_FORM.SUCCESS_MESSAGE}</p>
+              <h3 className="text-3xl">{CONTACT_FORM.SUCCESS_HEADING}</h3>
+              <p className="text-lg">{CONTACT_FORM.SUCCESS_MESSAGE}</p>
             </div>
             <Button onClick={resetForm} variant="outline" size="lg" className="mx-auto">
               {CONTACT_FORM.SUCCESS_BUTTON}

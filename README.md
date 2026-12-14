@@ -38,7 +38,6 @@ Dependencies are pinned exactly and updated by Renovate. See [ARCHITECTURE.md](.
 
 ## Known Issues
 
-- `tailwind.config.ts` isn't loaded: Tailwind 4 needs `@config` (or an `@theme` block) in `globals.css`. Until that's fixed, utilities for the custom colors (`text-electric-cyan`, `bg-navy`, …) generate no CSS.
 - `eslint-plugin-tailwindcss` isn't used because it only supports Tailwind 3.
 
 ## License

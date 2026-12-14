@@ -15,13 +15,11 @@ export default function PrivacyPage(): JSX.Element {
       {/* Hero Section - Editorial style */}
       <header className="mb-24">
         <div className="mb-3 flex items-center gap-3">
-          <div className="bg-safety-orange h-px w-12" />
+          <div className="h-px w-12" />
           <span className="section-label">Privacy</span>
         </div>
-        <h1 className="font-display text-cream mb-6 text-7xl leading-tight md:text-8xl lg:text-9xl">
-          Privacy Policy
-        </h1>
-        <p className="text-silver text-lg">
+        <h1 className="mb-6 text-7xl leading-tight md:text-8xl lg:text-9xl">Privacy Policy</h1>
+        <p className="text-lg">
           Last updated:{' '}
           {createPacificDate(PAGE_LAST_MODIFIED.PRIVACY).toLocaleDateString('en-US', {
             year: 'numeric',
@@ -33,7 +31,7 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Introduction */}
       <PrivacySection title="Introduction" hasBorder={false}>
-        <p className="text-silver mb-4 leading-relaxed">
+        <p className="mb-4 leading-relaxed">
           This Privacy Policy describes how I, David Griffin, collect, use, and protect your
           information when you visit my website (davie3.com). I am committed to protecting your
           privacy and being transparent about my data practices.
@@ -42,12 +40,12 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Information I Collect */}
       <PrivacySection title="Information I Collect">
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Analytics Data</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Analytics Data</h3>
+        <p className="mb-4 leading-relaxed">
           I use privacy-focused analytics tools, including Vercel Analytics and Cloudflare Web
           Analytics, to understand how visitors interact with my website. These services collect:
         </p>
-        <ul className="text-silver mb-6 ml-4 list-inside list-disc space-y-2">
+        <ul className="mb-6 ml-4 list-inside list-disc space-y-2">
           <li>Page views and navigation patterns</li>
           <li>Browser type and version</li>
           <li>Operating system information</li>
@@ -56,32 +54,32 @@ export default function PrivacyPage(): JSX.Element {
           <li>Device type (desktop, mobile, tablet)</li>
         </ul>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Contact Form Data</h3>
-        <p className="text-silver mb-4 leading-relaxed">When you use my contact form, I collect:</p>
-        <ul className="text-silver mb-6 ml-4 list-inside list-disc space-y-2">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Contact Form Data</h3>
+        <p className="mb-4 leading-relaxed">When you use my contact form, I collect:</p>
+        <ul className="mb-6 ml-4 list-inside list-disc space-y-2">
           <li>Your name</li>
           <li>Your email address</li>
           <li>Your subject line</li>
           <li>The message content you provide</li>
         </ul>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">
           Cloudflare Turnstile (Bot Protection) Data
         </h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <p className="mb-4 leading-relaxed">
           My contact form uses Cloudflare Turnstile for bot protection. This service may collect:
         </p>
-        <ul className="text-silver mb-6 ml-4 list-inside list-disc space-y-2">
+        <ul className="mb-6 ml-4 list-inside list-disc space-y-2">
           <li>IP address for verification purposes</li>
           <li>Browser and device information</li>
           <li>Behavioral data to distinguish humans from bots</li>
         </ul>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Portfolio Data</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Portfolio Data</h3>
+        <p className="mb-4 leading-relaxed">
           My portfolio page displays public information from my GitHub repositories, including:
         </p>
-        <ul className="text-silver ml-4 list-inside list-disc space-y-2">
+        <ul className="ml-4 list-inside list-disc space-y-2">
           <li>Repository names and descriptions</li>
           <li>Programming languages used</li>
           <li>Star and fork counts</li>
@@ -91,7 +89,7 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* How I Use Your Information */}
       <PrivacySection title="How I Use Your Information">
-        <ul className="text-silver ml-4 list-inside list-disc space-y-2">
+        <ul className="ml-4 list-inside list-disc space-y-2">
           <li>
             <strong>Analytics Data:</strong> To understand website usage patterns and improve user
             experience
@@ -111,41 +109,39 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Third-Party Services */}
       <PrivacySection title="Third-Party Services">
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Cloudflare Analytics</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Cloudflare Analytics</h3>
+        <p className="mb-4 leading-relaxed">
           I use Cloudflare Web Analytics, which is privacy-focused and does not use cookies or track
           individual users across websites. Cloudflare processes data in accordance with their
           privacy policy and GDPR compliance standards.
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">
-          Vercel Analytics & Speed Insights
-        </h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Vercel Analytics & Speed Insights</h3>
+        <p className="mb-4 leading-relaxed">
           I also use Vercel Analytics and Speed Insights for performance monitoring and to
           understand user engagement. Like Cloudflare Analytics, Vercel&apos;s tools are
           privacy-friendly, do not use cookies for tracking, and anonymize visitor data. All data is
           processed in compliance with GDPR.
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Email Processing</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Email Processing</h3>
+        <p className="mb-4 leading-relaxed">
           Contact form submissions are processed through SendGrid, a third-party email service
           provider. SendGrid processes your contact information to deliver emails and may collect
           technical data such as IP addresses and email engagement metrics. SendGrid operates under
           their own privacy policy and maintains GDPR compliance.
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">GitHub API</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">GitHub API</h3>
+        <p className="mb-4 leading-relaxed">
           My portfolio page fetches public repository data from GitHub&apos;s API to display my
           projects. This data is publicly available and does not require authentication. GitHub may
           log API requests including IP addresses and user agents for their own analytics and rate
           limiting purposes.
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Hosting & CDN</h3>
-        <p className="text-silver leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Hosting & CDN</h3>
+        <p className="leading-relaxed">
           My website is hosted on Vercel and fronted by Cloudflare CDN. These services may collect
           standard web server logs including IP addresses, user agents, and access times for
           security and performance purposes. Both services process data in accordance with their
@@ -155,144 +151,120 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Data Retention */}
       <PrivacySection title="Data Retention">
-        <p className="text-silver mb-6 leading-relaxed">
+        <p className="mb-6 leading-relaxed">
           The table below outlines how long different types of data are retained, who controls that
           retention, and links to relevant privacy policies for more details.
         </p>
         <Card variant="glass">
           <CardContent className="p-6">
             <div className="overflow-x-auto">
-              <table className="text-silver w-full border-collapse text-left">
+              <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-electric-cyan/30 border-b">
-                    <th className="text-silver px-4 py-4 font-semibold">Service</th>
-                    <th className="text-silver px-4 py-4 font-semibold">Data Processed</th>
-                    <th className="text-silver px-4 py-4 font-semibold">Retention Period</th>
-                    <th className="text-silver px-4 py-4 font-semibold">Privacy Policy</th>
+                  <tr className="border-b">
+                    <th className="px-4 py-4 font-semibold">Service</th>
+                    <th className="px-4 py-4 font-semibold">Data Processed</th>
+                    <th className="px-4 py-4 font-semibold">Retention Period</th>
+                    <th className="px-4 py-4 font-semibold">Privacy Policy</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr className="border-electric-cyan/10 border-b">
-                    <td className="text-silver px-4 py-4 leading-relaxed">Vercel Analytics</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Usage data (anonymized)
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Per Vercel&apos;s policy
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                  <tr className="border-b">
+                    <td className="px-4 py-4 leading-relaxed">Vercel Analytics</td>
+                    <td className="px-4 py-4 leading-relaxed">Usage data (anonymized)</td>
+                    <td className="px-4 py-4 leading-relaxed">Per Vercel&apos;s policy</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       <a
                         href="https://vercel.com/legal/privacy-policy"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         Vercel Privacy Policy
                       </a>
                     </td>
                   </tr>
-                  <tr className="border-electric-cyan/10 border-b">
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Cloudflare Web Analytics
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Usage data (anonymized)
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Per Cloudflare&apos;s policy
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                  <tr className="border-b">
+                    <td className="px-4 py-4 leading-relaxed">Cloudflare Web Analytics</td>
+                    <td className="px-4 py-4 leading-relaxed">Usage data (anonymized)</td>
+                    <td className="px-4 py-4 leading-relaxed">Per Cloudflare&apos;s policy</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       <a
                         href="https://www.cloudflare.com/privacypolicy/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         Cloudflare Privacy Policy
                       </a>
                     </td>
                   </tr>
-                  <tr className="border-electric-cyan/10 border-b">
-                    <td className="text-silver px-4 py-4 leading-relaxed">Cloudflare Turnstile</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">Bot detection data</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Ephemeral (not stored by me)
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                  <tr className="border-b">
+                    <td className="px-4 py-4 leading-relaxed">Cloudflare Turnstile</td>
+                    <td className="px-4 py-4 leading-relaxed">Bot detection data</td>
+                    <td className="px-4 py-4 leading-relaxed">Ephemeral (not stored by me)</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       <a
                         href="https://www.cloudflare.com/privacypolicy/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         Cloudflare Privacy Policy
                       </a>
                     </td>
                   </tr>
-                  <tr className="border-electric-cyan/10 border-b">
-                    <td className="text-silver px-4 py-4 leading-relaxed">SendGrid (Twilio)</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Email address, message content
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Per SendGrid&apos;s policy
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                  <tr className="border-b">
+                    <td className="px-4 py-4 leading-relaxed">SendGrid (Twilio)</td>
+                    <td className="px-4 py-4 leading-relaxed">Email address, message content</td>
+                    <td className="px-4 py-4 leading-relaxed">Per SendGrid&apos;s policy</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       <a
                         href="https://www.twilio.com/legal/privacy"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         Twilio Privacy Policy
                       </a>
                     </td>
                   </tr>
-                  <tr className="border-electric-cyan/10 border-b">
-                    <td className="text-silver px-4 py-4 leading-relaxed">GitHub API</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Public repository data
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      1 hour cache, then refreshed
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                  <tr className="border-b">
+                    <td className="px-4 py-4 leading-relaxed">GitHub API</td>
+                    <td className="px-4 py-4 leading-relaxed">Public repository data</td>
+                    <td className="px-4 py-4 leading-relaxed">1 hour cache, then refreshed</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       <a
                         href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         GitHub Privacy Policy
                       </a>
                     </td>
                   </tr>
-                  <tr className="border-electric-cyan/10 border-b">
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Contact Form (My Site)
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">Name, email, message</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                  <tr className="border-b">
+                    <td className="px-4 py-4 leading-relaxed">Contact Form (My Site)</td>
+                    <td className="px-4 py-4 leading-relaxed">Name, email, message</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       Stored in email inbox indefinitely
                     </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                    <td className="px-4 py-4 leading-relaxed">
                       N/A (Contact me to request deletion)
                     </td>
                   </tr>
                   <tr>
-                    <td className="text-silver px-4 py-4 leading-relaxed">Server Logs</td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
-                      Access logs, IP addresses
-                    </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                    <td className="px-4 py-4 leading-relaxed">Server Logs</td>
+                    <td className="px-4 py-4 leading-relaxed">Access logs, IP addresses</td>
+                    <td className="px-4 py-4 leading-relaxed">
                       Per Vercel and Cloudflare policies
                     </td>
-                    <td className="text-silver px-4 py-4 leading-relaxed">
+                    <td className="px-4 py-4 leading-relaxed">
                       <a
                         href="https://vercel.com/legal/privacy-policy"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         Vercel
                       </a>
@@ -301,7 +273,7 @@ export default function PrivacyPage(): JSX.Element {
                         href="https://www.cloudflare.com/privacypolicy/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-electric-cyan hover:text-safety-orange underline transition-colors"
+                        className="underline transition-colors"
                       >
                         Cloudflare
                       </a>
@@ -316,15 +288,15 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Your Rights */}
       <PrivacySection title="Your Rights">
-        <p className="text-silver mb-4 leading-relaxed">
+        <p className="mb-4 leading-relaxed">
           You have the following rights regarding your personal data:
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Data I Control</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Data I Control</h3>
+        <p className="mb-4 leading-relaxed">
           For data I directly collect and control (contact form submissions):
         </p>
-        <ul className="text-silver mb-6 ml-4 list-inside list-disc space-y-2">
+        <ul className="mb-6 ml-4 list-inside list-disc space-y-2">
           <li>Request access to your personal data</li>
           <li>Request correction of inaccurate data</li>
           <li>Request deletion of your data</li>
@@ -332,12 +304,12 @@ export default function PrivacyPage(): JSX.Element {
           <li>Request data portability</li>
         </ul>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Third-Party Services</h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Third-Party Services</h3>
+        <p className="mb-4 leading-relaxed">
           For data processed by third-party services (analytics, email, hosting), you&apos;ll need
           to contact those services directly:
         </p>
-        <ul className="text-silver ml-4 list-inside list-disc space-y-2">
+        <ul className="ml-4 list-inside list-disc space-y-2">
           <li>
             <strong>Analytics Data:</strong> Contact Vercel or Cloudflare directly for data
             access/deletion requests
@@ -356,20 +328,18 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Cookies */}
       <PrivacySection title="Cookies">
-        <p className="text-silver mb-4 leading-relaxed">
+        <p className="mb-4 leading-relaxed">
           My website does not use cookies for analytics or advertising. However, a single strictly
           necessary cookie may be set by our security provider:
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">
-          Cloudflare Security Cookie
-        </h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Cloudflare Security Cookie</h3>
+        <p className="mb-4 leading-relaxed">
           Cloudflare Turnstile (my bot protection service) may set a cookie named{' '}
-          <code className="text-electric-cyan">__cf_bm</code> to help distinguish between human
-          visitors and automated traffic. This cookie is:
+          <code>__cf_bm</code> to help distinguish between human visitors and automated traffic.
+          This cookie is:
         </p>
-        <ul className="text-silver mb-6 ml-4 list-inside list-disc space-y-2">
+        <ul className="mb-6 ml-4 list-inside list-disc space-y-2">
           <li>
             <strong>Strictly necessary</strong> for protecting my contact form from spam and abuse
           </li>
@@ -385,8 +355,8 @@ export default function PrivacyPage(): JSX.Element {
           </li>
         </ul>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">What I Don&apos;t Use</h3>
-        <ul className="text-silver ml-4 list-inside list-disc space-y-2">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">What I Don&apos;t Use</h3>
+        <ul className="ml-4 list-inside list-disc space-y-2">
           <li>No tracking cookies or third-party advertising cookies</li>
           <li>No analytics cookies (Vercel and Cloudflare analytics are cookie-free)</li>
           <li>No social media tracking pixels</li>
@@ -396,14 +366,12 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Security */}
       <PrivacySection title="Security">
-        <p className="text-silver mb-4 leading-relaxed">
+        <p className="mb-4 leading-relaxed">
           I implement comprehensive security measures to protect your personal information:
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">
-          Technical Security Measures
-        </h3>
-        <ul className="text-silver mb-6 ml-4 list-inside list-disc space-y-2">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Technical Security Measures</h3>
+        <ul className="mb-6 ml-4 list-inside list-disc space-y-2">
           <li>
             <strong>HTTPS Everywhere:</strong> All data transmission is encrypted using TLS/SSL with
             HSTS headers
@@ -426,15 +394,15 @@ export default function PrivacyPage(): JSX.Element {
           </li>
         </ul>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">Data Protection</h3>
-        <ul className="text-silver mb-4 ml-4 list-inside list-disc space-y-2">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Data Protection</h3>
+        <ul className="mb-4 ml-4 list-inside list-disc space-y-2">
           <li>Contact form data is processed server-side only</li>
           <li>No client-side storage of personal information</li>
           <li>Environment variables are validated using Zod schemas</li>
           <li>API endpoints have strict input validation and rate limiting</li>
         </ul>
 
-        <p className="text-silver leading-relaxed">
+        <p className="leading-relaxed">
           While I implement these security measures, no method of transmission over the internet is
           100% secure. I cannot guarantee absolute security but strive to use industry best
           practices.
@@ -443,20 +411,18 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* International Data Transfers */}
       <PrivacySection title="International Data Transfers">
-        <p className="text-silver mb-4 leading-relaxed">
+        <p className="mb-4 leading-relaxed">
           My website uses third-party services that may process your data in countries outside your
           own, including the United States and European Union. These international data transfers
           are necessary to provide the services described in this policy.
         </p>
 
-        <h3 className="text-silver mb-3 text-lg font-semibold md:text-xl">
-          Data Protection Safeguards
-        </h3>
-        <p className="text-silver mb-4 leading-relaxed">
+        <h3 className="mb-3 text-lg font-semibold md:text-xl">Data Protection Safeguards</h3>
+        <p className="mb-4 leading-relaxed">
           All third-party services I use maintain appropriate safeguards for international data
           transfers:
         </p>
-        <ul className="text-silver mb-4 ml-4 list-inside list-disc space-y-2">
+        <ul className="mb-4 ml-4 list-inside list-disc space-y-2">
           <li>
             <strong>Vercel:</strong> Uses Standard Contractual Clauses (SCCs) approved by the
             European Commission for GDPR compliance
@@ -470,7 +436,7 @@ export default function PrivacyPage(): JSX.Element {
             Shield frameworks
           </li>
         </ul>
-        <p className="text-silver leading-relaxed">
+        <p className="leading-relaxed">
           These safeguards ensure that your data receives the same level of protection regardless of
           where it is processed. For more details about how each service handles international
           transfers, please refer to the Privacy Policy links in the Data Retention table above.
@@ -479,7 +445,7 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Changes to This Policy */}
       <PrivacySection title="Changes to This Policy">
-        <p className="text-silver leading-relaxed">
+        <p className="leading-relaxed">
           I may update this Privacy Policy from time to time. I will notify you of any changes by
           posting the new Privacy Policy on this page and updating the &quot;Last updated&quot;
           date.
@@ -488,13 +454,10 @@ export default function PrivacyPage(): JSX.Element {
 
       {/* Contact Me */}
       <PrivacySection title="Contact Me" hasBorder={false}>
-        <p className="text-silver leading-relaxed">
+        <p className="leading-relaxed">
           If you have any questions about this Privacy Policy or wish to exercise your rights,
           please contact me through my{' '}
-          <a
-            href="/contact"
-            className="text-electric-cyan hover:text-safety-orange underline transition-colors"
-          >
+          <a href="/contact" className="underline transition-colors">
             contact form
           </a>{' '}
           or reach out via my social media channels.

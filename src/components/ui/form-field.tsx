@@ -22,12 +22,7 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
   ({ label, name, error, required = false, helperText, className, children, ...props }, ref) => {
     return (
       <div ref={ref} className={cn('space-y-2', className)} {...props}>
-        <Label
-          htmlFor={name}
-          required={required}
-          error={!!error}
-          helperText={!error ? helperText : undefined}
-        >
+        <Label htmlFor={name} required={required} helperText={!error ? helperText : undefined}>
           {label}
         </Label>
 
@@ -36,7 +31,7 @@ export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
         {error && (
           <p
             id={`${name}-error`}
-            className="text-safety-orange animate-[slideIn_0.2s_ease-out] text-sm font-medium"
+            className="animate-[slideIn_0.2s_ease-out] text-sm font-medium"
             role="alert"
           >
             {error}

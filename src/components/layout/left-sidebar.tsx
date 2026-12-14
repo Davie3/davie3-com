@@ -29,7 +29,7 @@ export function LeftSidebar(): JSX.Element {
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-primary transition-transform duration-300 hover:-translate-y-1"
+            className="transition-transform duration-300 hover:-translate-y-1"
             aria-label={link.name}
           >
             {getSocialIcon(link.iconName, 20)}

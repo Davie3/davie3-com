@@ -89,7 +89,7 @@ API functions have a 10s `maxDuration` (`vercel.json`).
 
 - Theme "Midnight Industrial": colors are CSS variables in `:root` in `globals.css` (`--color-navy*`, `--color-electric-cyan`, `--color-safety-orange`, `--color-cream`, `--color-silver`, plus semantic aliases). A `prefers-contrast: high` block brightens them.
 - Shared classes (`.glass`, `.section-label`, keyframes and `animate-*` helpers) live in `globals.css`.
-- `tailwind.config.ts` maps the CSS variables to Tailwind color names, but Tailwind 4 only reads a JS config through `@config`, which `globals.css` doesn't have. See the README's known issues.
+- There is no custom Tailwind theme (no `tailwind.config.ts`, no `@theme`), so the palette has no named utilities: `text-electric-cyan` and similar generate no CSS. Use the variables directly (`text-(--color-electric-cyan)`, or in `globals.css`) or add a `@theme` block. A JS config was ignored from July 2025 to December 2026, because Tailwind 4 never loads one without `@config`. Its unused class names were removed with no visual change.
 - `cn()` merges classes (clsx + tailwind-merge). Prettier sorts Tailwind classes.
 - Motion (`motion/react`) is used in the sidebars, `ClientLayout`, `PageWrapper` and the contact form; shared variants and delays are in `animation-config.ts`. Animations respect `prefers-reduced-motion`.
 - `AnimatedBackground` is a canvas starfield: pre-rendered star sprites, viewport culling, `requestAnimationFrame`, parallax layers.

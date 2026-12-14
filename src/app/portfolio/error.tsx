@@ -23,24 +23,22 @@ export default function Error({ error, reset }: ErrorProps): JSX.Element {
         <div className="mb-4 flex justify-center">
           <CircleAlert className="text-destructive h-16 w-16" />
         </div>
-        <h1 className="text-primary mb-4 text-4xl font-bold">Failed to Load Portfolio</h1>
-        <p className="text-muted-foreground mb-6 text-lg">
+        <h1 className="mb-4 text-4xl font-bold">Failed to Load Portfolio</h1>
+        <p className="mb-6 text-lg">
           There was an error loading projects from GitHub. This might be due to rate limiting or
           network issues.
         </p>
         <button
           onClick={reset}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold"
+          className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold"
         >
           <RefreshCw className="h-4 w-4" />
           Try Again
         </button>
         {process.env.NODE_ENV === 'development' && (
           <details className="mt-8 text-left">
-            <summary className="text-muted-foreground cursor-pointer text-sm">
-              Error Details (Development)
-            </summary>
-            <pre className="text-destructive bg-muted mt-2 overflow-auto rounded p-4 text-xs">
+            <summary className="cursor-pointer text-sm">Error Details (Development)</summary>
+            <pre className="text-destructive mt-2 overflow-auto rounded p-4 text-xs">
               {error.message}
             </pre>
           </details>

@@ -31,7 +31,7 @@ export function NavLink({ href, children, target, rel, className }: NavLinkProps
     >
       {children}
       {isActive && (
-        <div className="bg-blue-accent absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+        <div className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
       )}
     </Link>
   );

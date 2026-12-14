@@ -47,7 +47,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           'group overflow-hidden',
 
           // Focus styles
-          'focus:ring-offset-navy focus:ring-2 focus:ring-offset-2 focus:outline-none',
+          'focus:ring-2 focus:ring-offset-2 focus:outline-none',
 
           // Size variants
           size === 'sm' && 'px-4 py-2 text-xs',
@@ -55,35 +55,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           size === 'lg' && 'px-8 py-4 text-base',
 
           // Variant styles
-          variant === 'primary' &&
-            cn(
-              'bg-electric-cyan text-navy border-electric-cyan',
-              'hover:bg-safety-orange hover:border-safety-orange',
-              'focus:ring-electric-cyan',
-              'shadow-electric-cyan/20 hover:shadow-safety-orange/20 shadow-lg',
-              !isDisabled && 'active:scale-95',
-            ),
-          variant === 'secondary' &&
-            cn(
-              'bg-navy-accent text-cream border-electric-cyan/30',
-              'hover:bg-navy-light hover:border-electric-cyan/50',
-              'focus:ring-electric-cyan/50',
-              !isDisabled && 'active:scale-95',
-            ),
-          variant === 'outline' &&
-            cn(
-              'text-electric-cyan border-electric-cyan bg-transparent',
-              'hover:bg-electric-cyan/10 hover:border-electric-cyan',
-              'focus:ring-electric-cyan',
-              !isDisabled && 'active:scale-95',
-            ),
-          variant === 'ghost' &&
-            cn(
-              'text-cream border-transparent bg-transparent',
-              'hover:bg-navy-accent/50',
-              'focus:ring-electric-cyan/50',
-              !isDisabled && 'active:scale-95',
-            ),
+          variant === 'primary' && 'shadow-lg',
+          variant === 'outline' && 'bg-transparent',
+          variant === 'ghost' && 'border-transparent bg-transparent',
+          !isDisabled && 'active:scale-95',
 
           // Disabled state
           isDisabled && 'cursor-not-allowed opacity-50',
