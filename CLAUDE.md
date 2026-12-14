@@ -1,116 +1,52 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working with this repository.
+Personal site (davie3.com). Next.js 16 App Router, React 19, TypeScript (strict), Tailwind CSS 4, Motion. Deployed on Vercel behind Cloudflare. Deeper detail: [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-> **Core Principle:** Claude plans, Pal thinks.
-
-## MCP Servers Required
-
-| Server                  | Package                                            | Purpose                                      |
-| ----------------------- | -------------------------------------------------- | -------------------------------------------- |
-| **sequential-thinking** | `@modelcontextprotocol/server-sequential-thinking` | Compact stepwise memory outside token window |
-| **pal**                 | `@beehiveinnovations/pal-mcp-server`               | Deep reasoning, code reviews, heavy analysis |
-
-Verify both servers are active before proceeding. If missing, notify user.
-
-## Workflow
-
-**Planning → Delegation → Integration**
-
-1. **Claude (Planner):** Break tasks into executable steps, keep context lightweight
-2. **Pal (Thinker):** Execute deep reasoning, code analysis, multi-step thought
-3. **Sequential Thinking:** Track progress incrementally, avoid context duplication
-
-### Delegation Rules
-
-| Task Type                         | Handler             | Notes                           |
-| --------------------------------- | ------------------- | ------------------------------- |
-| High-level planning, summaries    | Claude              | Short reasoning                 |
-| Deep analysis, debugging, reviews | Pal                 | Offload automatically           |
-| Multi-step reasoning chains       | Pal                 | Pal executes, Claude integrates |
-| Context recall, step continuity   | Sequential Thinking | Minimal context                 |
-
-## Response Guidelines
-
-**Optimize for low tokens without sacrificing quality:**
-
-- Be concise and direct
-- Use Task tool for file searches
-- Read only essential files
-- Batch independent tool calls
-- Skip verbose confirmations
-
-## Project Overview
-
-**WHAT:** Next.js 16 personal website
-**WHY:** Modern web presence with strong performance and security
-**HOW:** TypeScript + React 19 + Tailwind CSS 4 + Framer Motion
-
-### Tech Stack
-
-- **Runtime:** Node.js 24.x, npm >=10.0.0
-- **Framework:** Next.js 16 (App Router)
-- **Language:** TypeScript (strict mode, zero `any` usage)
-- **Styling:** Tailwind CSS 4, Framer Motion
-- **Deployment:** Vercel + Cloudflare CDN
-- **Quality:** ESLint (strictTypeChecked), Prettier, Husky pre-commit hooks
-
-### Key Commands
+## Commands
 
 ```bash
-npm run dev   # Dev server with Turbopack
-npm run build # Full production build (format → lint → type-check → build)
-npm run fix   # Format + lint --fix
+npm run dev        # next dev (webpack)
+npm run build      # test:run → lint → type-check → next build (what Vercel runs)
+npm run fix        # prettier --write . + eslint --fix
+npm run test:run   # vitest, once (src/**/*.test.ts)
+npm run type-check # tsc --noEmit
 ```
 
-### Architecture Pointers
+Before finishing a change, run `npm run fix`, `npm run type-check` and `npm run test:run`. The pre-commit hook runs type-check plus lint-staged.
 
-For detailed architecture, read:
+## Next.js docs
 
-- **[ARCHITECTURE.md](./ARCHITECTURE.md)** - Complete architecture reference
-- **[README.md](./README.md)** - Known issues and roadmap
+Next.js changes faster than training data. Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js-specific code.
 
-Key locations:
+## Layout
 
-- `src/env.ts` - Environment variable validation (Zod)
-- `src/types/` - Type definitions (\*-types.ts files)
-- `src/constants/config/` - Configuration files
-- `src/components/` - Component library (layout, ui, forms, analytics)
-- `src/app/` - Next.js pages and API routes
+```text
+src/app/          routes, API route (api/contact), robots, sitemap, llms-full.txt
+src/components/   analytics/ forms/ layout/ seo/ ui/
+src/constants/    config/*-config.ts, pages/*-page.ts (page copy), shared.ts, urls.ts
+src/lib/          fonts.ts, utils/*.ts (+ colocated *.test.ts)
+src/types/        *-types.ts (Zod schemas + inferred types)
+src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server)
+```
 
-### Critical Standards
+## Rules
 
-**TypeScript:**
+- `type`, not `interface`; `import type` for type-only imports; no `any`, no `!` (ESLint enforced).
+- Zod for runtime validation; derive types with `z.infer`. Contact form fields live once in `src/types/form-types.ts` and are shared by client and API.
+- Server components by default; add `'use client'` only for state, effects or Motion.
+- kebab-case filenames; named exports for components (routes use the default exports Next requires); explicit `JSX.Element` return types.
+- Copy and config go in `src/constants/`, not inline in components.
+- Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`.
+- Animations: CSS keyframes in `globals.css` or `motion/react`; respect `prefers-reduced-motion`.
+- Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
+- New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.
+- New env vars: add to `src/env.ts` and `.env.example`.
+- Keep docs current: in the same change, update this file, [ARCHITECTURE.md](./ARCHITECTURE.md) or [README.md](./README.md) whenever what they describe changes (commands, structure, stack, flows, config, known issues).
 
-- Prefer `type` over `interface` (ESLint enforced)
-- Use `import type { }` for type-only imports
-- Zod for runtime validation (env, forms, API responses)
-- Type inference via `z.infer<typeof Schema>`
+## Git and dependencies
 
-**Components:**
-
-- Server components by default (90%+ of codebase)
-- `'use client'` only for interactivity
-- kebab-case file naming
-- Follow import order: React/Next → Libraries → Utils → Components → Types → Constants
-
-**Styling:**
-
-- Tailwind utility classes via `cn()` helper
-- CSS variables for theming
-- Motion (`motion/react`, formerly Framer Motion) for animations
-- Respect `prefers-reduced-motion`
-
-**Git:**
-
-- Conventional commits (`feat:`, `fix:`, `docs:`, `refactor:`)
-- Pre-commit hooks auto-format and lint
-- Co-author AI contributions: `Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>`
-
-### Dependency Management
-
-- **All direct deps:** Exact versions (no `^`/`~`), so lock file maintenance only moves transitive deps
-- **Updates:** Self-hosted Renovate (`renovate.json`) opens and automerges minor/patch PRs after a 7-day cooldown; majors need review
-- **Toolchain:** Node and npm pinned in `.mise.toml` and `.nvmrc` (npm also in `engines`); Renovate keeps them in sync
-- Always commit `package-lock.json`
-- CI/CD validates compatibility
+- Conventional commits: `feat:`, `fix:`, `docs:`, `refactor:`, `chore:`.
+- No AI attribution in commits, PRs or comments: no `Co-Authored-By: Claude …`, no "Generated with Claude Code" lines.
+- Direct dependencies use exact versions (no `^`/`~`). Commit `package-lock.json`.
+- Renovate (`renovate.json`) handles updates: 7-day cooldown, minor/patch automerge, majors need review. Don't bump deps unless asked.
+- Node and npm are pinned in `.mise.toml`, `.nvmrc` and `engines`.

@@ -6,47 +6,40 @@ Visit [davie3.com](https://davie3.com)
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 with App Router
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **CDN/Security:** Cloudflare
+- **Framework:** Next.js 16 (App Router), React 19
+- **Language:** TypeScript (strict)
+- **Styling:** Tailwind CSS 4, Motion
+- **CDN/Security:** Cloudflare (CDN, Turnstile)
 - **Deployment:** Vercel
-- **Analytics:** Cloudflare Analytics, Vercel Analytics & Speed Insights
+- **Analytics:** Cloudflare Web Analytics, Vercel Analytics & Speed Insights
 
 ## Features
 
-- Modern responsive design with smooth animations
-- Contact form with Cloudflare Turnstile protection
-- Portfolio showcase with GitHub integration
-- Privacy policy and legal compliance
-- SEO optimized with comprehensive metadata
-- Performance focused with native CSS transitions
-- Server-side rendering with progressive enhancement
+- Responsive "Midnight Industrial" design with a canvas starfield and page transitions
+- Contact form with Cloudflare Turnstile protection and SendGrid delivery
+- Portfolio with live GitHub repositories (revalidated hourly)
+- Privacy policy
+- SEO: metadata, JSON-LD, sitemap, robots, `llms.txt` and `llms-full.txt`
+- Server components by default, with client components only where interaction needs them
 
 ## Development
 
-**Code Quality:**
-
-- Prettier 3.7+ (Tailwind class sorting, package.json formatting)
-- ESLint 9+ (TypeScript strict mode, import ordering)
-- Husky pre-commit hooks
-
-**Scripts:**
+Requires Node 24 and npm 12 (pinned in `.mise.toml`). Copy `.env.example` to `.env.local` and fill in the keys.
 
 ```bash
-npm run fix   # Auto-fix formatting + linting
-npm run build # Full validation + production build
+npm install
+npm run dev   # Dev server
+npm run fix   # Format + lint --fix
+npm run test  # Vitest
+npm run build # Tests → lint → type-check → production build
 ```
 
-**Note:** Tailwind CSS v4 in use. `eslint-plugin-tailwindcss` (v3.x only) skipped until v4 support.
+Dependencies are pinned exactly and updated by Renovate. See [ARCHITECTURE.md](./ARCHITECTURE.md) for how the site is built.
 
-## Architecture Highlights
+## Known Issues
 
-- Type-safe environment variable validation
-- Comprehensive input sanitization and XSS protection
-- Modern CSS practices with View Transitions API
-- Organized codebase with clear separation of concerns
-- Professional coding standards and documentation
+- `tailwind.config.ts` isn't loaded: Tailwind 4 needs `@config` (or an `@theme` block) in `globals.css`. Until that's fixed, utilities for the custom colors (`text-electric-cyan`, `bg-navy`, …) generate no CSS.
+- `eslint-plugin-tailwindcss` isn't used because it only supports Tailwind 3.
 
 ## License
 
