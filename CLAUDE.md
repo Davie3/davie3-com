@@ -36,7 +36,9 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - Server components by default; add `'use client'` only for state, effects or Motion.
 - kebab-case filenames; named exports for components (routes use the default exports Next requires); explicit `JSX.Element` return types.
 - Copy and config go in `src/constants/`, not inline in components.
-- Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`. There is no Tailwind theme: palette names like `text-electric-cyan` generate no CSS. Use `text-(--color-electric-cyan)` or add an `@theme` block (not a JS config).
+- Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`.
+- Tailwind 4 fails silently: an unknown class generates no CSS and raises no error, and `tailwind.config.*` is ignored without `@config`. Custom names (`text-electric-cyan`, `font-display`) work only if `globals.css` defines them in `@theme`. Check there first; otherwise reference the variable (`text-(--color-electric-cyan)`). Extend the theme in `@theme`, never a JS config.
+- Lint, types and build can't catch missing styles. After a styling change, check the result in the browser.
 - Animations: CSS keyframes in `globals.css` or `motion/react`; respect `prefers-reduced-motion`.
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.
