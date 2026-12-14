@@ -16,7 +16,7 @@ Before finishing a change, run `npm run fix`, `npm run type-check` and `npm run 
 
 ## Next.js docs
 
-Next.js changes faster than training data. Read the version-matched docs in `node_modules/next/dist/docs/` before writing Next.js-specific code.
+This Next.js version has breaking changes from your training data: APIs, conventions and file structure may differ. Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecation notices. (`agentRules: false` in `next.config.ts` stops `next dev` from generating an `AGENTS.md` with this same advice.)
 
 ## Layout
 
@@ -36,7 +36,7 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - Server components by default; add `'use client'` only for state, effects or Motion.
 - kebab-case filenames; named exports for components (routes use the default exports Next requires); explicit `JSX.Element` return types.
 - Copy and config go in `src/constants/`, not inline in components.
-- Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`.
+- Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`. There is no Tailwind theme: palette names like `text-electric-cyan` generate no CSS. Use `text-(--color-electric-cyan)` or add an `@theme` block (not a JS config).
 - Animations: CSS keyframes in `globals.css` or `motion/react`; respect `prefers-reduced-motion`.
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.

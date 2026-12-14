@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
+  // Don't let `next dev` write AGENTS.md; CLAUDE.md carries the same guidance.
+  agentRules: false,
 };
 
 export default nextConfig;
