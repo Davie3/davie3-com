@@ -34,16 +34,16 @@
     }
   },
   "dependencies": {
-    "@hookform/resolvers": "5.9.2",
+    "@hookform/resolvers": "7.0.15",
     "@marsidev/react-turnstile": "1.7.0",
     "@sendgrid/mail": "8.1.6",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "2.1.1",
     "clsx": "2.1.1",
-    "entities": "8.1.0",
+    "entities": "9.0.0",
     "lucide-react": "1.91.0",
     "motion": "14.14.0",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "postcss": "8.5.35",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@next/eslint-plugin-next": "16.5.0",
+    "@next/eslint-plugin-next": "16.5.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.5",
     "@types/react": "19.3.3",

@@ -94,7 +94,7 @@ export default function Home(): JSX.Element {
                   height={500}
                   className="mx-auto w-full max-w-md border-4 shadow-2xl"
                   sizes="(max-width: 768px) 100vw, 500px"
-                  priority
+                  preload
                 />
               </div>
             </div>
