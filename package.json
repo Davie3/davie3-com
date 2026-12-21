@@ -34,7 +34,7 @@
     }
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.16",
+    "@hookform/resolvers": "7.0.17",
     "@marsidev/react-turnstile": "1.7.0",
     "@sendgrid/mail": "8.1.6",
     "@vercel/analytics": "2.0.1",
