@@ -41,7 +41,7 @@
     "@vercel/speed-insights": "2.1.1",
     "clsx": "2.1.1",
     "entities": "9.0.0",
-    "lucide-react": "1.91.0",
+    "lucide-react": "1.92.0",
     "motion": "15.0.2",
     "next": "16.5.1",
     "postcss": "8.5.35",
