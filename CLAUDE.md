@@ -24,10 +24,10 @@ This Next.js version has breaking changes from your training data: APIs, convent
 src/app/          routes, contact server action (contact/actions.ts), robots, sitemap, llms-full.txt
 src/components/   analytics/ forms/ layout/ seo/ ui/
 src/constants/    config/*-config.ts, pages/*-page.ts (page copy), shared.ts, urls.ts
-src/lib/          fonts.ts, github.ts (portfolio query), utils/*.ts (+ colocated *.test.ts)
+src/lib/          fonts.ts, github.ts (portfolio repos), utils/*.ts (+ colocated *.test.ts)
 src/templates/    email/contact-form.ts (HTML email body)
 src/types/        *-types.ts (Zod schemas + inferred types)
-src/env.ts        Zod-validated env: `env` (client), `getServerEnv()` and `getGitHubEnv()` (server)
+src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server)
 ```
 
 ## Rules

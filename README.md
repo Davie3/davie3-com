@@ -17,7 +17,7 @@ Visit [davie3.com](https://davie3.com)
 
 - Responsive "Midnight Industrial" design with a canvas starfield and page transitions
 - Contact form as a server action, with Cloudflare Turnstile protection and SendGrid delivery
-- Portfolio of the repos pinned on GitHub (GraphQL, cached for an hour)
+- Portfolio with live GitHub repositories (cached for an hour)
 - Privacy policy
 - SEO: metadata, JSON-LD, sitemap, robots, `llms.txt` and `llms-full.txt`
 - Server components by default, with client components only where interaction needs them

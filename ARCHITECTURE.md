@@ -38,7 +38,7 @@ src/
 ├── hooks/           use-focus-trap, use-lock-body (mobile nav)
 ├── lib/
 │   ├── fonts.ts     next/font: DM Serif Display, IBM Plex Sans, Bebas Neue
-│   ├── github.ts    Portfolio query (GitHub GraphQL, 'use cache')
+│   ├── github.ts    Portfolio repos (GitHub REST, 'use cache')
 │   └── utils/       sanitize, email-template, date, class (cn), canvas/particles
 ├── templates/email/ contact-form.ts (HTML email body as a string)
 ├── types/           *-types.ts: Zod schemas and inferred types
@@ -57,9 +57,9 @@ public/              icons/, images/, llms.txt
 
 ### Data fetching
 
-`getPortfolioRepos()` (`src/lib/github.ts`) asks the GitHub GraphQL API for the repos pinned on the profile, in pin order, or the 6 most recently pushed public non-fork repos if nothing is pinned. It's a `'use cache'` function with `cacheLife('hours')` and the tag `github-repos`, and it validates the response with `GITHUB_PORTFOLIO_RESPONSE_SCHEMA`. Language colors come from GitHub (`primaryLanguage.color`).
+`getPortfolioRepos()` (`src/lib/github.ts`) fetches the public repos from GitHub's REST API (`/users/Davie3/repos`, no token), validates them with `GITHUB_REPO_SCHEMA`, drops forks and sorts by size. It's a `'use cache'` function with the tag `github-repos`. Language dot colors come from `LANGUAGE_COLORS` in the portfolio page.
 
-A failed fetch throws instead of caching an empty list. On Vercel, a missing `GITHUB_TOKEN` or a failed fetch fails the build, so the live deployment stays up. At runtime, a failed revalidation keeps the last good page, and `portfolio/error.tsx` is the fallback. Locally, without a token, the page shows its empty state.
+Unauthenticated requests share GitHub's per-IP rate limit, so a fetch can fail. Any failure returns an empty list, and the page shows its empty state. A good result is cached with `cacheLife('hours')`, an empty one with `cacheLife('minutes')`, so a failure is retried soon. `portfolio/error.tsx` covers anything else.
 
 `llms-full.txt` is built only from the same page constants as the site, so it prerenders at build time and never drifts from the pages.
 
@@ -68,7 +68,7 @@ A failed fetch throws instead of caching an empty list. On Vercel, a missing `GI
 `src/env.ts` validates variables with Zod:
 
 - **Client** (`NEXT_PUBLIC_*`): validated at build time on the server; a missing `NEXT_PUBLIC_TURNSTILE_SITE_KEY` fails the build. Exposed as the `env` object.
-- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call and throws in the browser. `getGitHubEnv()` reads the optional `GITHUB_TOKEN` (fine-grained, public repos read-only) and `VERCEL`, kept apart so prerendering `/portfolio` doesn't need the contact secrets.
+- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call and throws in the browser.
 - **Analytics**: `NEXT_PUBLIC_ENABLE_ANALYTICS` overrides the default, which is on for Vercel production and preview and off locally.
 
 `.env.example` lists every variable.

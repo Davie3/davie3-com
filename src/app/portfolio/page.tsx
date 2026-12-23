@@ -20,11 +20,36 @@ import type { JSX } from 'react';
 
 export const metadata: Metadata = PAGE_METADATA.PORTFOLIO;
 
-/** Fallback dot color for repos without a GitHub language color */
-const DEFAULT_LANGUAGE_COLOR = 'var(--color-silver)';
+/** GitHub linguist language colors for indicator dots */
+const LANGUAGE_COLORS: Record<string, string> = {
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  Python: '#3572a5',
+  Go: '#00add8',
+  Rust: '#dea584',
+  HTML: '#e34c26',
+  CSS: '#563d7c',
+  Shell: '#89e051',
+  Ruby: '#701516',
+  Java: '#b07219',
+  C: '#555555',
+  'C++': '#f34b7d',
+  'C#': '#178600',
+  Swift: '#f05138',
+  Kotlin: '#a97bff',
+  Dart: '#00b4ab',
+  PHP: '#4f5d95',
+  Lua: '#000080',
+};
+
+/** Resolves the language color for a project, falling back to silver */
+function getLanguageColor(language: string | null): string {
+  if (!language) return 'var(--color-silver)';
+  return LANGUAGE_COLORS[language] ?? 'var(--color-silver)';
+}
 
 /**
- * Renders the portfolio page: the repos pinned on GitHub, in pin order.
+ * Renders the portfolio page, showcasing public software projects.
  * Design: Bento-box grid with varying card sizes
  *
  * @returns The rendered portfolio page.
@@ -75,13 +100,12 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
           {projects.length > 0 ? (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {projects.map((project, index) => {
-                const language = project.primaryLanguage;
-                const languageColor = language?.color ?? DEFAULT_LANGUAGE_COLOR;
+                const languageColor = getLanguageColor(project.language);
 
                 return (
                   <a
-                    key={project.url}
-                    href={project.url}
+                    key={project.name}
+                    href={project.html_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="animate-stagger-fade-in group block"
@@ -115,7 +139,7 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
 
                       {/* Project footer - language + stats */}
                       <div className="flex items-center gap-4 pt-3 text-xs">
-                        {language && (
+                        {project.language && (
                           <div className="flex items-center gap-1.5">
                             <span
                               className="inline-block h-3 w-3 rounded-full transition-transform duration-300 motion-safe:group-hover:scale-125"
@@ -124,7 +148,7 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
                               }}
                               aria-hidden="true"
                             />
-                            <span className="font-medium">{language.name}</span>
+                            <span className="font-medium">{project.language}</span>
                           </div>
                         )}
                         <div className="flex items-center gap-1">
@@ -132,14 +156,14 @@ export default async function PortfolioPage(): Promise<JSX.Element> {
                             size={14}
                             className="transition-transform duration-300 motion-safe:group-hover:scale-110"
                           />
-                          <span className="font-medium">{project.stargazerCount}</span>
+                          <span className="font-medium">{project.stargazers_count}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <GitFork
                             size={14}
                             className="transition-transform duration-300 motion-safe:group-hover:scale-110"
                           />
-                          <span className="font-medium">{project.forkCount}</span>
+                          <span className="font-medium">{project.forks_count}</span>
                         </div>
                       </div>
                     </Card>

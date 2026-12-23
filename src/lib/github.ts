@@ -2,87 +2,53 @@ import { cacheLife, cacheTag } from 'next/cache';
 
 import { EXTERNAL_API } from '@/constants/config/external-api-config';
 import { GITHUB_CONFIG } from '@/constants/config/github-config';
-import { getGitHubEnv } from '@/env';
-import { GITHUB_PORTFOLIO_RESPONSE_SCHEMA } from '@/types/api-types';
+import { GITHUB_REPO_SCHEMA } from '@/types/api-types';
 
 import type { GitHubRepo } from '@/types/api-types';
 
-const PORTFOLIO_QUERY = `
-  query PortfolioRepos($login: String!, $limit: Int!) {
-    user(login: $login) {
-      pinnedItems(first: $limit, types: [REPOSITORY]) {
-        nodes {
-          ...RepoFields
-        }
-      }
-      repositories(
-        first: $limit
-        ownerAffiliations: OWNER
-        isFork: false
-        privacy: PUBLIC
-        orderBy: { field: PUSHED_AT, direction: DESC }
-      ) {
-        nodes {
-          ...RepoFields
-        }
-      }
-    }
-  }
+/**
+ * Public non-fork repos, largest first. Unauthenticated, so GitHub's
+ * per-IP rate limit applies; any failure returns an empty list.
+ */
+async function fetchPublicRepos(): Promise<GitHubRepo[]> {
+  try {
+    const response = await fetch(EXTERNAL_API.GITHUB.USER_REPOS_ENDPOINT, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
 
-  fragment RepoFields on Repository {
-    name
-    description
-    url
-    stargazerCount
-    forkCount
-    primaryLanguage {
-      name
-      color
+    if (!response.ok) {
+      console.warn(`GitHub repos request failed: ${response.status.toString()}`);
+      return [];
     }
+
+    const data: unknown = await response.json();
+    const result = GITHUB_REPO_SCHEMA.safeParse(data);
+    if (!result.success) {
+      console.warn('GitHub repos response failed validation:', result.error);
+      return [];
+    }
+
+    return result.data.filter((repo) => !repo.fork).sort((a, b) => b.size - a.size);
+  } catch (error) {
+    console.warn('Error fetching GitHub repos:', error);
+    return [];
   }
-`;
+}
 
 /**
- * The repos pinned on the GitHub profile, in pin order. If nothing is pinned,
- * the most recently pushed public non-fork repos instead.
- *
- * Cached for hours. A failed fetch throws instead of caching an empty list:
- * on Vercel that fails the build (the live deployment stays up); at runtime a
- * failed revalidation keeps the last good page, as with ISR, and
- * `portfolio/error.tsx` is the fallback. Locally, without `GITHUB_TOKEN`, it
- * returns an empty list and the page shows its empty state.
+ * The portfolio's repos, cached for hours. If GitHub fails, the page shows
+ * its empty state, and the empty result is cached for minutes only, so the
+ * next request soon retries.
  */
 export async function getPortfolioRepos(): Promise<GitHubRepo[]> {
   'use cache';
-  cacheLife('hours');
   cacheTag(GITHUB_CONFIG.CACHE_TAG);
 
-  const { GITHUB_TOKEN, VERCEL } = getGitHubEnv();
-  if (!GITHUB_TOKEN) {
-    if (VERCEL) {
-      throw new Error('GITHUB_TOKEN is not set; refusing to build an empty portfolio.');
-    }
-    return [];
+  const repos = await fetchPublicRepos();
+  if (repos.length > 0) {
+    cacheLife('hours');
+  } else {
+    cacheLife('minutes');
   }
-
-  const response = await fetch(EXTERNAL_API.GITHUB.GRAPHQL_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      query: PORTFOLIO_QUERY,
-      variables: { login: GITHUB_CONFIG.LOGIN, limit: GITHUB_CONFIG.REPO_LIMIT },
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`GitHub GraphQL request failed: ${response.status.toString()}`);
-  }
-
-  const body: unknown = await response.json();
-  const { pinnedItems, repositories } = GITHUB_PORTFOLIO_RESPONSE_SCHEMA.parse(body).data.user;
-
-  return pinnedItems.nodes.length > 0 ? pinnedItems.nodes : repositories.nodes;
+  return repos;
 }
