@@ -4,16 +4,16 @@ How davie3.com is built. For agent working rules, see [CLAUDE.md](./CLAUDE.md).
 
 ## Stack
 
-| Area      | Choice                                                                |
-| --------- | --------------------------------------------------------------------- |
-| Framework | Next.js 16 (App Router), React 19                                     |
-| Language  | TypeScript 6, strict                                                  |
-| Styling   | Tailwind CSS 4 (`@tailwindcss/postcss`), CSS variables, `motion`      |
-| Forms     | react-hook-form + Zod, Cloudflare Turnstile, SendGrid                 |
-| Testing   | Vitest (node environment, `src/**/*.test.ts`)                         |
-| Hosting   | Vercel, with Cloudflare in front (DNS, CDN, Web Analytics, Turnstile) |
-| Analytics | Cloudflare Web Analytics, Vercel Analytics, Vercel Speed Insights     |
-| Toolchain | Node 24 and npm 12, pinned in `.mise.toml`, `.nvmrc` and `engines`    |
+| Area      | Choice                                                                   |
+| --------- | ------------------------------------------------------------------------ |
+| Framework | Next.js 16 (App Router, Cache Components), React 19 + React Compiler     |
+| Language  | TypeScript 6, strict; typed routes                                       |
+| Styling   | Tailwind CSS 4 (`@tailwindcss/postcss`), CSS variables, view transitions |
+| Forms     | Server action + `useActionState`, Zod, Cloudflare Turnstile, SendGrid    |
+| Testing   | Vitest (node environment, `src/**/*.test.ts`)                            |
+| Hosting   | Vercel, with Cloudflare in front (DNS, CDN, Web Analytics, Turnstile)    |
+| Analytics | Cloudflare Web Analytics, Vercel Analytics, Vercel Speed Insights        |
+| Toolchain | Node 24 and npm 12, pinned in `.mise.toml`, `.nvmrc` and `engines`       |
 
 ## Directory layout
 
@@ -21,7 +21,7 @@ How davie3.com is built. For agent working rules, see [CLAUDE.md](./CLAUDE.md).
 src/
 ├── app/
 │   ├── page.tsx, about/, portfolio/, contact/, privacy/   Pages
-│   ├── api/contact/route.ts                               Contact form endpoint
+│   ├── contact/actions.ts                                 Contact form server action
 │   ├── llms-full.txt/route.ts                             Static LLM-readable site dump
 │   ├── robots.ts, sitemap.ts                              From seo-automation-config.ts
 │   ├── not-found.tsx, layout.tsx, globals.css
@@ -38,8 +38,9 @@ src/
 ├── hooks/           use-focus-trap, use-lock-body (mobile nav)
 ├── lib/
 │   ├── fonts.ts     next/font: DM Serif Display, IBM Plex Sans, Bebas Neue
+│   ├── github.ts    Portfolio query (GitHub GraphQL, 'use cache')
 │   └── utils/       sanitize, email-template, date, class (cn), canvas/particles
-├── templates/email/ contact-form.html
+├── templates/email/ contact-form.ts (HTML email body as a string)
 ├── types/           *-types.ts: Zod schemas and inferred types
 └── env.ts           Environment validation
 public/              icons/, images/, llms.txt
@@ -47,41 +48,46 @@ public/              icons/, images/, llms.txt
 
 ## Rendering
 
-- Pages are server components. Client components (`'use client'`) are the interactive leaves: layout chrome (sidebars, nav links, footer, mobile nav), form controls, error pages, the animated background and analytics.
-- `app-header.tsx` stays a server component and loads the mobile nav with `next/dynamic` (`ssr: false`).
-- `ClientLayout` wraps page content in Motion's `AnimatePresence` for page transitions.
-- The root layout adds JSON-LD, a skip link and [speculation rules](https://developer.mozilla.org/docs/Web/API/Speculation_Rules_API) that prerender `/about` and `/portfolio` and prefetch `/contact` and `/privacy`.
+- [Cache Components](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) is on (with Partial Prefetching), and every route prerenders as static. Pages revalidate daily, because the footer's copyright year is a `'use cache'` component with `cacheLife('days')`; `/portfolio` revalidates hourly.
+- Everything is a server component except the interactive leaves: the starfield canvas, the mobile nav, the active nav-link marker, the contact form (with Turnstile), the 404 page's back button, the portfolio error boundary and Vercel Analytics. The layout chrome (header, sidebars, footer) and the UI primitives render on the server.
+- The React Compiler (`reactCompiler: true`) memoizes client components; there's no hand-written `useMemo`/`useCallback`.
+- Page transitions use React's `<ViewTransition>`: each page wraps its `<main>` in `PageTransition`, and `globals.css` animates the `page-exit`/`page-enter` classes. Only page content animates; the root snapshot (header, sidebars, starfield) swaps without animating. Browser back/forward don't animate (React skips them on `popstate`).
+- With Cache Components, Next keeps recently visited pages mounted but hidden (React `<Activity>`), so client state like a half-typed message survives back-and-forth navigation.
+- The root layout adds JSON-LD, a skip link (to `#main-content`, the wrapper around each page) and [speculation rules](https://developer.mozilla.org/docs/Web/API/Speculation_Rules_API) that prerender `/about` and `/portfolio` and prefetch `/contact` and `/privacy`.
 
 ### Data fetching
 
-The portfolio page fetches the GitHub repos API on the server with `next: { revalidate: 3600, tags: ['github-repos'] }` (interval from `github-config.ts`), validates the response with `GITHUB_REPO_SCHEMA`, and returns an empty list on failure. `portfolio/error.tsx` and `loading.tsx` cover the route.
+`getPortfolioRepos()` (`src/lib/github.ts`) asks the GitHub GraphQL API for the repos pinned on the profile, in pin order, or the 6 most recently pushed public non-fork repos if nothing is pinned. It's a `'use cache'` function with `cacheLife('hours')` and the tag `github-repos`, and it validates the response with `GITHUB_PORTFOLIO_RESPONSE_SCHEMA`. Language colors come from GitHub (`primaryLanguage.color`).
 
-`llms-full.txt` is `force-static` with hourly revalidation and is assembled from the same page constants as the site, so it never drifts from the pages.
+A failed fetch throws instead of caching an empty list. On Vercel, a missing `GITHUB_TOKEN` or a failed fetch fails the build, so the live deployment stays up. At runtime, a failed revalidation keeps the last good page, and `portfolio/error.tsx` is the fallback. Locally, without a token, the page shows its empty state.
+
+`llms-full.txt` is built only from the same page constants as the site, so it prerenders at build time and never drifts from the pages.
 
 ## Environment
 
 `src/env.ts` validates variables with Zod:
 
 - **Client** (`NEXT_PUBLIC_*`): validated at build time on the server; a missing `NEXT_PUBLIC_TURNSTILE_SITE_KEY` fails the build. Exposed as the `env` object.
-- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call and throws in the browser.
+- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call and throws in the browser. `getGitHubEnv()` reads the optional `GITHUB_TOKEN` (fine-grained, public repos read-only) and `VERCEL`, kept apart so prerendering `/portfolio` doesn't need the contact secrets.
 - **Analytics**: `NEXT_PUBLIC_ENABLE_ANALYTICS` overrides the default, which is on for Vercel production and preview and off locally.
 
 `.env.example` lists every variable.
 
 ## Contact form
 
-1. `contact-form.tsx` validates with react-hook-form and the shared `CONTACT_FORM_FIELDS` schema from `form-types.ts`, then posts the fields and a Turnstile token to `/api/contact`.
-2. The route re-validates with the same schema plus `token`, then verifies the token with Cloudflare's siteverify endpoint.
-3. `sanitizeToPlainText()` (sanitize-html, all tags removed, entities decoded) cleans every field. This plain text is used for the subject, reply-to and text body.
-4. `escapeHtml()` is applied only where values are interpolated into `templates/email/contact-form.html`.
-5. SendGrid sends the email. Errors return a generic message from `api-error-messages.ts`.
+1. `contact-form.tsx` is a plain `<form action>` bound to the `sendContactMessage` server action through `useActionState`. The browser checks the HTML constraints (`required`, `type="email"`, lengths from `CONTACT_FORM_CONSTRAINTS`). The Turnstile widget adds a hidden `cf-turnstile-response` field to the form.
+2. The action (`app/contact/actions.ts`) validates with `CONTACT_FORM_SCHEMA` from `form-types.ts` (including the email match) and returns the field errors. Failed submissions echo the values back, because React resets the form after every action.
+3. It verifies the token with Cloudflare's siteverify, passing the visitor's IP from `CF-Connecting-IP` as `remoteip`. The form resets the widget after any failed submission, since tokens are single-use.
+4. `sanitizeToPlainText()` (sanitize-html, all tags removed, entities decoded) cleans every field. This plain text is used for the subject, reply-to and text body.
+5. `escapeHtml()` is applied only where values are interpolated into the template (`templates/email/contact-form.ts`, bundled rather than read from disk).
+6. SendGrid sends the email. Any failure returns `{ status: 'error' }` and the form shows a generic message.
 
-API functions have a 10s `maxDuration` (`vercel.json`).
+`contact/page.tsx` sets `maxDuration = 10`, which caps the action. Server actions POST to the page's own path (`/contact`), so Cloudflare's rate-limiting rule has to match that path.
 
 ## Security
 
-- **CSP** (`next.config.ts`, every route): allowlists Cloudflare (Insights, Turnstile, `/cdn-cgi/`) and Vercel (Live, Analytics) hosts. Not nonce-based: `script-src` allows `'unsafe-inline'` and `'unsafe-eval'`; `style-src` allows `'unsafe-inline'`. Add any new third-party host here.
-- **Headers** (`vercel.json`): HSTS (preload), `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy, and `no-store` on `/api/*`. Immutable caching on `/images`, `/icons` and `/_next/static`.
+- **CSP** (`next.config.ts`, every route): allowlists Cloudflare (Insights, Turnstile, `/cdn-cgi/`). Vercel's toolbar hosts (`vercel.live`, `*.vercel.app`, Pusher) are added only on preview deployments (`VERCEL_ENV=preview`), and `'unsafe-eval'` only in `next dev`. Not nonce-based (nonces would make every page dynamic): `script-src` and `style-src` allow `'unsafe-inline'`. Add any new third-party host here.
+- **Headers** (`vercel.json`): HSTS (preload), `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy. Immutable caching on `/images`, `/icons` and `/_next/static`.
 - **Input**: Zod at the boundary, Turnstile against bots, sanitization as above.
 - **Redirects**: defined in `constants/config/redirect-config.ts` and applied by `next.config.ts`.
 
@@ -91,7 +97,7 @@ API functions have a 10s `maxDuration` (`vercel.json`).
 - Shared classes (`.glass`, `.section-label`, keyframes and `animate-*` helpers) live in `globals.css`.
 - There is no custom Tailwind theme (no `tailwind.config.ts`, no `@theme`), so the palette has no named utilities: `text-electric-cyan` and similar generate no CSS. Use the variables directly (`text-(--color-electric-cyan)`, or in `globals.css`) or add a `@theme` block. A JS config was ignored from July 2025 to December 2026, because Tailwind 4 never loads one without `@config`. Its unused class names were removed with no visual change.
 - `cn()` merges classes (clsx + tailwind-merge). Prettier sorts Tailwind classes.
-- Motion (`motion/react`) is used in the sidebars, `ClientLayout`, `PageWrapper` and the contact form; shared variants and delays are in `animation-config.ts`. Animations respect `prefers-reduced-motion`.
+- Animations are CSS: keyframes and entrance classes (`sidebar-enter-*`, `footer-enter`, `animate-stagger-fade-in`) in `globals.css`, plus the view-transition rules for page changes. There's no animation library. All of it respects `prefers-reduced-motion` (delayed entrances show at once, page changes swap instantly).
 - `AnimatedBackground` is a canvas starfield: pre-rendered star sprites, viewport culling, `requestAnimationFrame`, parallax layers.
 - Images use `next/image`, served as AVIF or WebP.
 
