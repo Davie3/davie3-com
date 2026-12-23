@@ -1,12 +1,3 @@
-export const ANIMATION_DURATIONS = {
-  FAST: 0.2,
-  NORMAL: 0.3,
-  MEDIUM: 0.4,
-  SLOW: 0.5,
-  SPRING: 0.6,
-  SLOWER: 0.7,
-} as const;
-
 export const CANVAS_CONFIG = {
   targetFps: 60,
   viewportBuffer: 100,
@@ -47,11 +38,6 @@ export const SHOOTING_STAR_CONFIG = {
   COLOR: '#ff6b35',
   ANGLE_RANGE: { MIN: -45, MAX: -30 },
   POOL_SIZE: 5,
-} as const;
-
-export const PAGE_ANIMATION = {
-  DURATION: ANIMATION_DURATIONS.NORMAL,
-  Y_OFFSET: 10,
 } as const;
 
 /**

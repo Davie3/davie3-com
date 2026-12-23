@@ -79,8 +79,6 @@ export const TECHNOLOGIES = {
  * Form and UI messaging
  */
 export const UI_MESSAGES = {
-  FORM_SUCCESS: "Thank you for your message! I'll get back to you soon.",
-  FORM_ERROR: 'There was an error sending your message. Please try again.',
   FORM_SUBMITTING: 'Sending...',
   FORM_SUBMIT: 'Send Message',
 

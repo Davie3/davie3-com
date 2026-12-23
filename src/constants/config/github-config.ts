@@ -1,8 +1,9 @@
-import type { GitHubConfig } from '@/types/config-types';
-
 /**
- * GitHub API configuration constants.
+ * GitHub portfolio configuration constants.
  */
-export const GITHUB_CONFIG: GitHubConfig = {
-  revalidateInterval: 3600, // 1 hour in seconds
+export const GITHUB_CONFIG = {
+  LOGIN: 'Davie3',
+  /** Pinned repos shown on /portfolio (GitHub allows up to 6 pins). */
+  REPO_LIMIT: 6,
+  CACHE_TAG: 'github-repos',
 } as const;

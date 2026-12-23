@@ -5,10 +5,10 @@ import { CONTACT_FORM_CONSTRAINTS } from '@/constants/config/form-config';
 /**
  * Base contact form field definitions (without cross-field refinement).
  *
- * Kept as a plain object schema so the server route can `.extend()` it with the
- * Turnstile token field. This is the single source of truth for the form's
- * field-level validation — both the client schema below and the API route
- * derive from it. See `src/app/api/contact/route.ts`.
+ * The single source of truth for the form's field-level validation. The server
+ * action (`src/app/contact/actions.ts`) validates with `CONTACT_FORM_SCHEMA`;
+ * the form mirrors the same limits as HTML attributes via
+ * `CONTACT_FORM_CONSTRAINTS`.
  */
 export const CONTACT_FORM_FIELDS = z.object({
   name: z
@@ -33,7 +33,6 @@ export const CONTACT_FORM_FIELDS = z.object({
 
 /**
  * Shared refinement: the email and its confirmation must match.
- * Reused by both the client schema and the server route schema.
  */
 export const emailsMatch = (data: { email: string; confirmEmail: string }): boolean =>
   data.email === data.confirmEmail;
@@ -44,7 +43,7 @@ export const EMAILS_MATCH_ERROR = {
 };
 
 /**
- * Contact form validation schema (client-side).
+ * Contact form validation schema.
  */
 export const CONTACT_FORM_SCHEMA = CONTACT_FORM_FIELDS.refine(emailsMatch, EMAILS_MATCH_ERROR);
 
@@ -52,3 +51,19 @@ export const CONTACT_FORM_SCHEMA = CONTACT_FORM_FIELDS.refine(emailsMatch, EMAIL
  * Form-related type definitions.
  */
 export type ContactFormValues = z.infer<typeof CONTACT_FORM_SCHEMA>;
+
+export type ContactFormField = keyof ContactFormValues;
+
+/**
+ * Result of the contact server action, read by `useActionState`. Failed
+ * submissions echo the values back, because React resets the form after
+ * every action.
+ */
+export type ContactFormState =
+  | { readonly status: 'idle' }
+  | { readonly status: 'success' }
+  | {
+      readonly status: 'invalid' | 'captcha' | 'error';
+      readonly values: Readonly<Record<ContactFormField, string>>;
+      readonly fieldErrors?: Readonly<Partial<Record<ContactFormField, string[]>>>;
+    };

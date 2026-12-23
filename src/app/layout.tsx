@@ -1,7 +1,10 @@
 import { AnalyticsProvider } from '@/components/analytics/analytics-provider';
 import { AppFooter } from '@/components/layout/app-footer';
+import { AppHeader } from '@/components/layout/app-header';
+import { LeftSidebar } from '@/components/layout/left-sidebar';
+import { RightSidebar } from '@/components/layout/right-sidebar';
 import { StructuredData } from '@/components/seo/structured-data';
-import { ClientLayout } from '@/components/ui/client-layout';
+import { AnimatedBackground } from '@/components/ui/animated-background';
 import { SITE_METADATA } from '@/constants/config/site-metadata';
 import { fontVariables } from '@/lib/fonts';
 import { shouldEnableAnalytics } from '@/lib/utils/environment';
@@ -78,7 +81,14 @@ export default function RootLayout({
           Skip to main content
         </a>
         <div className="flex flex-1 flex-col">
-          <ClientLayout>{children}</ClientLayout>
+          <AnimatedBackground />
+          <AppHeader />
+          <LeftSidebar />
+          <RightSidebar />
+          {/* Pages render their own <main>; this is the skip link's target. */}
+          <div id="main-content" className="container mx-auto px-6 pb-2 md:px-12 lg:px-24">
+            {children}
+          </div>
           <AppFooter />
         </div>
         {/* Analytics provider - controlled by ENABLE_ANALYTICS env var */}

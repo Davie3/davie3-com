@@ -4,8 +4,7 @@ import { PORTFOLIO_CONTENT } from '@/constants/pages/portfolio-page';
 import { PAGE_DESCRIPTIONS, PERSONAL_INFO, PROFESSIONAL_TITLES } from '@/constants/shared';
 import { EXTERNAL_URLS, INTERNAL_ROUTES } from '@/constants/urls';
 
-export const dynamic = 'force-static';
-export const revalidate = 3600;
+// Built only from constants, so Cache Components prerenders it at build time.
 
 function buildLlmsFullText(): string {
   const baseUrl = EXTERNAL_URLS.MAIN;

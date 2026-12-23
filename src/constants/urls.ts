@@ -53,7 +53,6 @@ export const INTERNAL_ROUTES = {
   CONTACT: '/contact',
   PORTFOLIO: '/portfolio',
   PRIVACY: '/privacy',
-  API_CONTACT: '/api/contact',
 } as const;
 
 /**

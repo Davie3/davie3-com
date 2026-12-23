@@ -1,6 +1,6 @@
 export const EXTERNAL_API = {
   GITHUB: {
-    USER_REPOS_ENDPOINT: 'https://api.github.com/search/repositories?q=user:davie3+fork:false',
+    GRAPHQL_ENDPOINT: 'https://api.github.com/graphql',
   },
 } as const;
 

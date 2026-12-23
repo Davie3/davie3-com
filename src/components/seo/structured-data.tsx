@@ -109,18 +109,20 @@ export function buildCollectionPageNode({
 export function buildSoftwareApplicationNode(project: GitHubRepo): GraphNode {
   // GitHub URLs are https://github.com/<owner>/<repo>; namespace the @id with
   // owner so two repos with the same name from different orgs can't collide.
-  const ownerRepo = project.html_url.replace(/^https?:\/\/github\.com\//, '');
+  const ownerRepo = project.url.replace(/^https?:\/\/github\.com\//, '');
   return {
     '@type': 'SoftwareApplication',
     '@id': SCHEMA_IDS.project(ownerRepo),
-    url: project.html_url,
+    url: project.url,
     name: project.name,
     description: project.description ?? `${project.name} — open source project`,
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'All',
     creator: { '@id': SCHEMA_IDS.person },
-    sameAs: [project.html_url],
-    ...(project.language !== null && { programmingLanguage: project.language }),
+    sameAs: [project.url],
+    ...(project.primaryLanguage !== null && {
+      programmingLanguage: project.primaryLanguage.name,
+    }),
     isAccessibleForFree: true,
   };
 }

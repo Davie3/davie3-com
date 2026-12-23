@@ -1,25 +1,16 @@
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Suspense } from 'react';
 
 import { ANIMATE_DELAY_CLASSES } from '@/constants/config/animation-config';
 import { NAV_LINKS, type NavLink } from '@/constants/config/navigation-config';
 
+import { ClientMobileNav } from './client-mobile-nav';
 import { NavLink as ClientNavLink } from './nav-link';
 
 import type { JSX } from 'react';
 
-const ClientMobileNav = dynamic(
-  () =>
-    import('./client-mobile-nav').then((mod) => ({
-      default: mod.ClientMobileNav,
-    })),
-  { ssr: false },
-);
-
 /**
- * Server-side header component with CSS-only animations.
- * Mobile navigation is dynamically imported as a client component.
+ * Server-side header component with CSS-only animations. The active-link
+ * marker and the mobile menu are the only client components inside it.
  */
 export function AppHeader(): JSX.Element {
   return (
@@ -51,9 +42,7 @@ export function AppHeader(): JSX.Element {
           </ul>
         </div>
 
-        <Suspense fallback={<div className="h-10 w-10 md:hidden" />}>
-          <ClientMobileNav />
-        </Suspense>
+        <ClientMobileNav />
       </nav>
     </header>
   );

@@ -1,36 +1,35 @@
-'use client';
-
-import { useEffect, useState, type JSX } from 'react';
+import { cacheLife } from 'next/cache';
+import Link from 'next/link';
 
 import { SOCIAL_LINKS_DATA } from '@/constants/config/social-config';
 import { UI_MESSAGES } from '@/constants/shared';
 import { FOOTER_CONFIG } from '@/constants/ui-components';
+import { INTERNAL_ROUTES } from '@/constants/urls';
 import { getSocialIcon } from '@/utils/social-icons';
 
-export function AppFooter(): JSX.Element {
+import type { JSX } from 'react';
+
+/**
+ * "2025-<this year>". Cached so the prerendered shell can read the clock;
+ * the year is re-checked daily.
+ */
+// eslint-disable-next-line @typescript-eslint/require-await -- 'use cache' functions must be async
+async function CopyrightYears(): Promise<JSX.Element> {
+  'use cache';
+  cacheLife('days');
+
   const currentYear = new Date().getFullYear();
   const yearText =
     currentYear !== FOOTER_CONFIG.STARTING_YEAR
       ? `${FOOTER_CONFIG.STARTING_YEAR.toString()}-${currentYear.toString()}`
       : currentYear.toString();
 
-  const [isVisible, setIsVisible] = useState(false);
+  return <>{yearText}</>;
+}
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, FOOTER_CONFIG.ANIMATION_DELAY);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, []);
-
+export function AppFooter(): JSX.Element {
   return (
-    <footer
-      className={`mt-auto w-full py-16 pb-8 transition-all duration-700 ease-in-out ${
-        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-      }`}
-    >
+    <footer className="footer-enter mt-auto w-full py-16 pb-8">
       <div className="container mx-auto max-w-7xl px-6">
         {/* Mobile Social Links */}
         <div className="mb-12 md:hidden">
@@ -78,11 +77,16 @@ export function AppFooter(): JSX.Element {
                 <span>🤖</span>
               </div>
               <div className="flex items-center gap-4 text-sm">
-                <p>© {yearText} All Rights Reserved</p>
+                <p>
+                  © <CopyrightYears /> All Rights Reserved
+                </p>
                 <span>•</span>
-                <a href="/privacy" className="border-b transition-colors duration-300">
+                <Link
+                  href={INTERNAL_ROUTES.PRIVACY}
+                  className="border-b transition-colors duration-300"
+                >
                   Privacy Policy
-                </a>
+                </Link>
               </div>
             </div>
           </div>

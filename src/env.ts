@@ -69,3 +69,17 @@ export function getServerEnv() {
   }
   return serverSchema.parse(process.env);
 }
+
+/**
+ * Portfolio build variables, kept apart from `getServerEnv()` so prerendering
+ * /portfolio doesn't need the contact-form secrets.
+ * `VERCEL` is set by Vercel on every build and function.
+ */
+const githubSchema = z.object({
+  GITHUB_TOKEN: z.string().min(1).optional(),
+  VERCEL: z.string().optional(),
+});
+
+export function getGitHubEnv() {
+  return githubSchema.parse(process.env);
+}

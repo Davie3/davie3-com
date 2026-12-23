@@ -1,23 +1,9 @@
-'use client';
-
-import { motion, useReducedMotion } from 'motion/react';
-
-import { ANIMATION_DURATIONS } from '@/constants/config/animation-config';
-
 import type { JSX } from 'react';
 
 export function RightSidebar(): JSX.Element {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
-    <motion.aside
-      className="fixed right-10 bottom-0 z-40 hidden w-10 flex-col items-center md:flex"
-      initial={{ opacity: 0, x: shouldReduceMotion ? 0 : 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{
-        duration: ANIMATION_DURATIONS.SLOW,
-        delay: shouldReduceMotion ? 0 : 1.5,
-      }}
+    <aside
+      className="sidebar-enter-right fixed right-10 bottom-0 z-40 hidden w-10 flex-col items-center md:flex"
       aria-label="Developer signature"
     >
       <div
@@ -27,6 +13,6 @@ export function RightSidebar(): JSX.Element {
         Davie3 / David Griffin
       </div>
       <div className="mt-6 h-24 w-px bg-[color:var(--color-slate-dark)]" aria-hidden="true"></div>
-    </motion.aside>
+    </aside>
   );
 }
