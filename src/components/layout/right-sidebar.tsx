@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 export function RightSidebar(): JSX.Element {
   return (
     <aside
-      className="sidebar-enter-right fixed right-10 bottom-0 z-40 hidden w-10 flex-col items-center md:flex"
+      className="sidebar-enter-right vt-right-sidebar fixed right-10 bottom-0 z-40 hidden w-10 flex-col items-center md:flex"
       aria-label="Developer signature"
     >
       <div

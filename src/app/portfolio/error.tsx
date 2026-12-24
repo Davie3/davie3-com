@@ -25,8 +25,7 @@ export default function Error({ error, reset }: ErrorProps): JSX.Element {
         </div>
         <h1 className="mb-4 text-4xl font-bold">Failed to Load Portfolio</h1>
         <p className="mb-6 text-lg">
-          There was an error loading projects from GitHub. This might be due to rate limiting or
-          network issues.
+          Something went wrong while loading this page. Please try again.
         </p>
         <button
           onClick={reset}

@@ -6,7 +6,7 @@ import type { JSX } from 'react';
 export function LeftSidebar(): JSX.Element {
   return (
     <aside
-      className="sidebar-enter-left fixed bottom-0 left-10 z-40 hidden w-10 flex-col items-center md:flex"
+      className="sidebar-enter-left vt-left-sidebar fixed bottom-0 left-10 z-40 hidden w-10 flex-col items-center md:flex"
       aria-label="Social media links"
     >
       <div className="flex flex-col items-center gap-6">

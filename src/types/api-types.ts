@@ -12,9 +12,15 @@ export const GITHUB_REPO_SCHEMA = z.array(
     stargazers_count: z.number(),
     forks_count: z.number(),
     size: z.number(),
-    fork: z.boolean(),
   }),
 );
+
+/**
+ * Zod schema for the GitHub repository search response.
+ */
+export const GITHUB_REPO_SEARCH_SCHEMA = z.object({
+  items: GITHUB_REPO_SCHEMA,
+});
 
 /**
  * API-related type definitions.

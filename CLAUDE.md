@@ -45,6 +45,7 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - Animations: CSS keyframes in `globals.css`; page transitions are React's `<ViewTransition>` via `PageTransition` (wrap each page, not the layout). Respect `prefers-reduced-motion`.
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.
+- Server actions POST to their page's own path. Cloudflare rate-limits `POST /contact` (managed in Terraform, outside this repo): moving or renaming the contact page, or adding another action, means changing that rule too.
 - New env vars: add to `src/env.ts` and `.env.example`.
 - Keep docs current: in the same change, update this file, [ARCHITECTURE.md](./ARCHITECTURE.md) or [README.md](./README.md) whenever what they describe changes (commands, structure, stack, flows, config, known issues).
 

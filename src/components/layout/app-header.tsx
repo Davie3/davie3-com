@@ -14,7 +14,7 @@ import type { JSX } from 'react';
  */
 export function AppHeader(): JSX.Element {
   return (
-    <header className="glass app-header-animation fixed top-0 right-0 left-0 z-50 border-b">
+    <header className="glass app-header-animation vt-site-header fixed top-0 right-0 left-0 z-50 border-b">
       <nav
         className="container mx-auto flex items-center justify-between p-4 pt-[max(1rem,env(safe-area-inset-top))]"
         aria-label="Main navigation"

@@ -3,14 +3,14 @@ import { z } from 'zod';
 import { CONTACT_FORM_CONSTRAINTS } from '@/constants/config/form-config';
 
 /**
- * Base contact form field definitions (without cross-field refinement).
+ * Contact form field definitions (without the cross-field refinement).
  *
  * The single source of truth for the form's field-level validation. The server
  * action (`src/app/contact/actions.ts`) validates with `CONTACT_FORM_SCHEMA`;
  * the form mirrors the same limits as HTML attributes via
  * `CONTACT_FORM_CONSTRAINTS`.
  */
-export const CONTACT_FORM_FIELDS = z.object({
+const CONTACT_FORM_FIELDS = z.object({
   name: z
     .string()
     .min(CONTACT_FORM_CONSTRAINTS.NAME.MIN_LENGTH, 'Name must be at least 2 characters.')
@@ -32,20 +32,13 @@ export const CONTACT_FORM_FIELDS = z.object({
 });
 
 /**
- * Shared refinement: the email and its confirmation must match.
+ * Contact form validation schema: the fields, plus the email and its
+ * confirmation must match.
  */
-export const emailsMatch = (data: { email: string; confirmEmail: string }): boolean =>
-  data.email === data.confirmEmail;
-
-export const EMAILS_MATCH_ERROR = {
-  message: 'Email addresses must match.',
-  path: ['confirmEmail'],
-};
-
-/**
- * Contact form validation schema.
- */
-export const CONTACT_FORM_SCHEMA = CONTACT_FORM_FIELDS.refine(emailsMatch, EMAILS_MATCH_ERROR);
+export const CONTACT_FORM_SCHEMA = CONTACT_FORM_FIELDS.refine(
+  (data) => data.email === data.confirmEmail,
+  { error: 'Email addresses must match.', path: ['confirmEmail'] },
+);
 
 /**
  * Form-related type definitions.

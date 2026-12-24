@@ -14,6 +14,7 @@ import { Turnstile } from '@/components/ui/turnstile-widget';
 import { CONTACT_FORM_CONSTRAINTS } from '@/constants/config/form-config';
 import { CONTACT_FORM } from '@/constants/pages/contact-page';
 import { FORM_MESSAGES } from '@/constants/ui-components';
+import { CONTACT_FORM_FIELD_NAMES, readContactFormValues } from '@/lib/utils/form-data-utils';
 
 import type { ContactFormField, ContactFormState } from '@/types/form-types';
 import type { TurnstileInstance } from '@marsidev/react-turnstile';
@@ -21,20 +22,45 @@ import type { JSX } from 'react';
 
 const INITIAL_STATE: ContactFormState = { status: 'idle' };
 
+/**
+ * Calls the server action, turning a failed request (rate limit, timeout,
+ * offline) into the form's error state instead of an error page, so the
+ * visitor keeps what they typed.
+ */
+async function submitContactForm(
+  previous: ContactFormState,
+  formData: FormData,
+): Promise<ContactFormState> {
+  try {
+    return await sendContactMessage(previous, formData);
+  } catch {
+    return { status: 'error', values: readContactFormValues(formData) };
+  }
+}
+
 type ContactFormBodyProps = {
   onReset: () => void;
 };
 
 function ContactFormBody({ onReset }: ContactFormBodyProps): JSX.Element {
-  const [state, formAction, isPending] = useActionState(sendContactMessage, INITIAL_STATE);
+  const [state, formAction, isPending] = useActionState(submitContactForm, INITIAL_STATE);
   const [messageLength, setMessageLength] = useState(0);
   const [dismissedState, setDismissedState] = useState<ContactFormState | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const turnstileRef = useRef<TurnstileInstance>(undefined);
 
-  // A Turnstile token is single-use: after a failed submission, get a new one.
   useEffect(() => {
-    if (state.status !== 'idle' && state.status !== 'success') {
+    // A Turnstile token is single-use. Validation failures never reach
+    // siteverify, so only a captcha or send failure needs a new one.
+    if (state.status === 'captcha' || state.status === 'error') {
       turnstileRef.current?.reset();
+    }
+
+    // Errors only the server catches (e.g. mismatched emails): focus the first one.
+    if (state.status === 'invalid') {
+      const firstInvalid = CONTACT_FORM_FIELD_NAMES.find((field) => state.fieldErrors?.[field]);
+      const element = firstInvalid && formRef.current?.elements.namedItem(firstInvalid);
+      if (element instanceof HTMLElement) element.focus();
     }
   }, [state]);
 
@@ -65,114 +91,122 @@ function ContactFormBody({ onReset }: ContactFormBodyProps): JSX.Element {
   return (
     <Card variant="glass" className="animate-stagger-fade-in mx-auto max-w-3xl">
       <CardContent>
-        <form action={formAction} className="space-y-6">
-          <FormField label={CONTACT_FORM.LABEL_NAME} name="name" error={errorFor('name')} required>
-            <Input
-              id="name"
+        <form ref={formRef} action={formAction} className="space-y-6">
+          {/* Locked while sending: React resets the fields to the echoed values afterwards, so edits made meanwhile would be lost */}
+          <fieldset disabled={isPending} className="min-w-0 space-y-6">
+            <FormField
+              label={CONTACT_FORM.LABEL_NAME}
               name="name"
-              type="text"
-              autoComplete="name"
-              required
-              minLength={CONTACT_FORM_CONSTRAINTS.NAME.MIN_LENGTH}
-              maxLength={CONTACT_FORM_CONSTRAINTS.NAME.MAX_LENGTH}
-              defaultValue={values?.name}
               error={errorFor('name')}
-              variant={errorFor('name') ? 'error' : 'default'}
-              placeholder={CONTACT_FORM.PLACEHOLDER_NAME}
-              icon={<User className="h-5 w-5" />}
-              iconPosition="left"
-            />
-          </FormField>
+              required
+            >
+              <Input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                required
+                minLength={CONTACT_FORM_CONSTRAINTS.NAME.MIN_LENGTH}
+                maxLength={CONTACT_FORM_CONSTRAINTS.NAME.MAX_LENGTH}
+                defaultValue={values?.name}
+                error={errorFor('name')}
+                variant={errorFor('name') ? 'error' : 'default'}
+                placeholder={CONTACT_FORM.PLACEHOLDER_NAME}
+                icon={<User className="h-5 w-5" />}
+                iconPosition="left"
+              />
+            </FormField>
 
-          <FormField
-            label={CONTACT_FORM.LABEL_EMAIL}
-            name="email"
-            error={errorFor('email')}
-            required
-          >
-            <Input
-              id="email"
+            <FormField
+              label={CONTACT_FORM.LABEL_EMAIL}
               name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={CONTACT_FORM_CONSTRAINTS.EMAIL.MAX_LENGTH}
-              defaultValue={values?.email}
               error={errorFor('email')}
-              variant={errorFor('email') ? 'error' : 'default'}
-              placeholder={CONTACT_FORM.PLACEHOLDER_EMAIL}
-              icon={<Mail className="h-5 w-5" />}
-              iconPosition="left"
-            />
-          </FormField>
+              required
+            >
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={CONTACT_FORM_CONSTRAINTS.EMAIL.MAX_LENGTH}
+                defaultValue={values?.email}
+                error={errorFor('email')}
+                variant={errorFor('email') ? 'error' : 'default'}
+                placeholder={CONTACT_FORM.PLACEHOLDER_EMAIL}
+                icon={<Mail className="h-5 w-5" />}
+                iconPosition="left"
+              />
+            </FormField>
 
-          <FormField
-            label={CONTACT_FORM.LABEL_CONFIRM_EMAIL}
-            name="confirmEmail"
-            error={errorFor('confirmEmail')}
-            required
-          >
-            <Input
-              id="confirmEmail"
+            <FormField
+              label={CONTACT_FORM.LABEL_CONFIRM_EMAIL}
               name="confirmEmail"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={CONTACT_FORM_CONSTRAINTS.EMAIL.MAX_LENGTH}
-              defaultValue={values?.confirmEmail}
               error={errorFor('confirmEmail')}
-              variant={errorFor('confirmEmail') ? 'error' : 'default'}
-              placeholder={CONTACT_FORM.PLACEHOLDER_CONFIRM_EMAIL}
-              icon={<Mail className="h-5 w-5" />}
-              iconPosition="left"
-            />
-          </FormField>
+              required
+            >
+              <Input
+                id="confirmEmail"
+                name="confirmEmail"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={CONTACT_FORM_CONSTRAINTS.EMAIL.MAX_LENGTH}
+                defaultValue={values?.confirmEmail}
+                error={errorFor('confirmEmail')}
+                variant={errorFor('confirmEmail') ? 'error' : 'default'}
+                placeholder={CONTACT_FORM.PLACEHOLDER_CONFIRM_EMAIL}
+                icon={<Mail className="h-5 w-5" />}
+                iconPosition="left"
+              />
+            </FormField>
 
-          <FormField
-            label={CONTACT_FORM.LABEL_SUBJECT}
-            name="subject"
-            error={errorFor('subject')}
-            required
-          >
-            <Input
-              id="subject"
+            <FormField
+              label={CONTACT_FORM.LABEL_SUBJECT}
               name="subject"
-              type="text"
-              required
-              minLength={CONTACT_FORM_CONSTRAINTS.SUBJECT.MIN_LENGTH}
-              maxLength={CONTACT_FORM_CONSTRAINTS.SUBJECT.MAX_LENGTH}
-              defaultValue={values?.subject}
               error={errorFor('subject')}
-              variant={errorFor('subject') ? 'error' : 'default'}
-              placeholder={CONTACT_FORM.PLACEHOLDER_SUBJECT}
-              icon={<MessageSquare className="h-5 w-5" />}
-              iconPosition="left"
-            />
-          </FormField>
-
-          <FormField
-            label={CONTACT_FORM.LABEL_MESSAGE}
-            name="message"
-            error={errorFor('message')}
-            required
-          >
-            <Textarea
-              id="message"
-              name="message"
               required
-              minLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MIN_LENGTH}
-              maxLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MAX_LENGTH}
-              defaultValue={values?.message}
-              onChange={(event) => {
-                setMessageLength(event.target.value.length);
-              }}
-              charCount={messageLength}
+            >
+              <Input
+                id="subject"
+                name="subject"
+                type="text"
+                required
+                minLength={CONTACT_FORM_CONSTRAINTS.SUBJECT.MIN_LENGTH}
+                maxLength={CONTACT_FORM_CONSTRAINTS.SUBJECT.MAX_LENGTH}
+                defaultValue={values?.subject}
+                error={errorFor('subject')}
+                variant={errorFor('subject') ? 'error' : 'default'}
+                placeholder={CONTACT_FORM.PLACEHOLDER_SUBJECT}
+                icon={<MessageSquare className="h-5 w-5" />}
+                iconPosition="left"
+              />
+            </FormField>
+
+            <FormField
+              label={CONTACT_FORM.LABEL_MESSAGE}
+              name="message"
               error={errorFor('message')}
-              variant={errorFor('message') ? 'error' : 'default'}
-              placeholder={CONTACT_FORM.PLACEHOLDER_MESSAGE}
-              rows={6}
-            />
-          </FormField>
+              required
+            >
+              <Textarea
+                id="message"
+                name="message"
+                required
+                minLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MIN_LENGTH}
+                maxLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MAX_LENGTH}
+                defaultValue={values?.message}
+                onChange={(event) => {
+                  setMessageLength(event.target.value.length);
+                }}
+                charCount={messageLength}
+                error={errorFor('message')}
+                variant={errorFor('message') ? 'error' : 'default'}
+                placeholder={CONTACT_FORM.PLACEHOLDER_MESSAGE}
+                rows={6}
+              />
+            </FormField>
+          </fieldset>
 
           <FormField label={CONTACT_FORM.LABEL_CAPTCHA} name="turnstile-captcha">
             <div className="flex justify-center pt-2">

@@ -10,29 +10,15 @@ import { TURNSTILE_RESPONSE_FIELD } from '@/constants/config/form-config';
 import { getServerEnv } from '@/env';
 import { formatEmailTimestamp } from '@/lib/utils/date-utils';
 import { renderContactFormTemplate, generateContactFormText } from '@/lib/utils/email-template';
+import { readContactFormValues, readFormField } from '@/lib/utils/form-data-utils';
 import { sanitizeToPlainText } from '@/lib/utils/sanitize';
 import { CONTACT_FORM_SCHEMA } from '@/types/form-types';
 
-import type { ContactFormField, ContactFormState } from '@/types/form-types';
+import type { ContactFormState } from '@/types/form-types';
 
 const TurnstileResponseSchema = z.object({
   success: z.boolean(),
 });
-
-function readField(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === 'string' ? value : '';
-}
-
-function readValues(formData: FormData): Record<ContactFormField, string> {
-  return {
-    name: readField(formData, 'name'),
-    email: readField(formData, 'email'),
-    confirmEmail: readField(formData, 'confirmEmail'),
-    subject: readField(formData, 'subject'),
-    message: readField(formData, 'message'),
-  };
-}
 
 async function verifyTurnstile({
   secret,
@@ -66,7 +52,7 @@ export async function sendContactMessage(
   _previous: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
-  const values = readValues(formData);
+  const values = readContactFormValues(formData);
 
   const validation = CONTACT_FORM_SCHEMA.safeParse(values);
   if (!validation.success) {
@@ -77,7 +63,7 @@ export async function sendContactMessage(
     };
   }
 
-  const token = readField(formData, TURNSTILE_RESPONSE_FIELD);
+  const token = readFormField(formData, TURNSTILE_RESPONSE_FIELD);
   if (!token) {
     return { status: 'captcha', values };
   }

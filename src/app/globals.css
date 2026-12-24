@@ -542,10 +542,42 @@ select {
 
 /*
  * Page transitions: React <ViewTransition> on each page (page-transition.tsx).
- * The old page fades up and out, then the new one fades up and in. Everything
- * else (header, sidebars, starfield) is in the root snapshot, which swaps
- * without animating so the starfield keeps moving.
+ * The old page fades up and out, then the new one fades up and in. The rest
+ * (footer, starfield) is in the root snapshot, which swaps without animating
+ * so the starfield keeps moving. The fixed header and sidebars get their own
+ * names and sit above the page content while it animates.
  */
+.vt-site-header {
+  view-transition-name: site-header;
+}
+
+.vt-left-sidebar {
+  view-transition-name: left-sidebar;
+}
+
+.vt-right-sidebar {
+  view-transition-name: right-sidebar;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(left-sidebar),
+::view-transition-group(right-sidebar) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(left-sidebar),
+::view-transition-old(right-sidebar) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(left-sidebar),
+::view-transition-new(right-sidebar) {
+  animation: none;
+}
+
 ::view-transition-old(.page-exit) {
   animation: var(--animation-duration-fast) ease-in both page-fade-out;
 }
