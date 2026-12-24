@@ -42,7 +42,6 @@ export function Input({
           'w-full rounded-lg px-4 py-3.5 font-medium',
           'backdrop-blur-sm',
           'border-2 transition-all duration-200',
-          'outline-none focus:ring-2',
 
           // Icon padding
           hasIcon && iconPosition === 'left' && 'pl-12',

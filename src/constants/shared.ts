@@ -18,8 +18,6 @@ export const PERSONAL_INFO = {
  */
 export const PROFESSIONAL_TITLES = {
   CURRENT: 'System Development Engineer',
-  CURRENT_LEVEL: 'System Development Engineer II',
-  PREVIOUS: 'System Admin Engineer II',
 } as const;
 
 /**
@@ -81,11 +79,6 @@ export const TECHNOLOGIES = {
 export const UI_MESSAGES = {
   FORM_SUBMITTING: 'Sending...',
   FORM_SUBMIT: 'Send Message',
-
-  ERROR_DEFAULT_TITLE: 'Something went wrong',
-  ERROR_DEFAULT_DESCRIPTION: 'An unexpected error occurred. Please try refreshing the page.',
-  ERROR_BUTTON_REFRESH: 'Refresh Page',
-  ERROR_BUTTON_HOME: 'Go Home',
 
   FOOTER_AI_CREDIT: 'Created with an AI assistant',
 } as const;

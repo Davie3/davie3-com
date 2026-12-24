@@ -23,7 +23,7 @@ export function LeftSidebar(): JSX.Element {
           </a>
         ))}
       </div>
-      <div className="mt-6 h-24 w-px bg-[color:var(--color-slate-dark)]" aria-hidden="true"></div>
+      <div className="mt-6 h-24 w-px bg-silver" aria-hidden="true"></div>
     </aside>
   );
 }

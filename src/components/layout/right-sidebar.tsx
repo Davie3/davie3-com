@@ -7,12 +7,12 @@ export function RightSidebar(): JSX.Element {
       aria-label="Developer signature"
     >
       <div
-        className="writing-mode-vertical p-2 text-sm text-[color:var(--color-accent)] transition-all duration-300 hover:-translate-y-1 hover:text-[color:var(--color-purple-accent)]"
+        className="writing-mode-vertical p-2 text-sm text-electric-cyan transition-all duration-300 hover:-translate-y-1 hover:text-safety-orange"
         aria-hidden="true"
       >
         Davie3 / David Griffin
       </div>
-      <div className="mt-6 h-24 w-px bg-[color:var(--color-slate-dark)]" aria-hidden="true"></div>
+      <div className="mt-6 h-24 w-px bg-silver" aria-hidden="true"></div>
     </aside>
   );
 }

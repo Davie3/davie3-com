@@ -6,17 +6,17 @@ import type { JSX } from 'react';
 
 type ErrorProps = {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 };
 
 /**
  * Error boundary component for the portfolio page.
  *
  * @param error - The error that occurred.
- * @param reset - Function to reset the error boundary.
+ * @param retry - Re-fetches and re-renders the page (`reset` would only re-render).
  * @returns The rendered error state.
  */
-export default function Error({ error, reset }: ErrorProps): JSX.Element {
+export default function Error({ error, retry }: ErrorProps): JSX.Element {
   return (
     <main className="container mx-auto max-w-4xl px-4 py-16">
       <section id="portfolio-error" className="text-center">
@@ -28,7 +28,8 @@ export default function Error({ error, reset }: ErrorProps): JSX.Element {
           Something went wrong while loading this page. Please try again.
         </p>
         <button
-          onClick={reset}
+          type="button"
+          onClick={retry}
           className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold"
         >
           <RefreshCw className="h-4 w-4" />

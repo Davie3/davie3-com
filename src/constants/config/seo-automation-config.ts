@@ -14,5 +14,4 @@ export const SITEMAP_CONFIG = {
 export const ROBOTS_CONFIG = {
   USER_AGENT: '*',
   ALLOW: '/',
-  DISALLOW: ['/api/', '/admin/'],
 } as const;

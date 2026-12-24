@@ -85,7 +85,7 @@ export class SpriteRenderer {
     currentOpacity: number,
     scrollOffset: number,
   ): void {
-    const sprite = this.getStarSprite(star.size, star.color);
+    const sprite = this.getStarSprite(star);
     if (!sprite) return;
 
     const x = Math.floor(star.x - sprite.width / 2);
@@ -98,39 +98,26 @@ export class SpriteRenderer {
   }
 
   /**
-   * Get the closest matching pre-rendered star sprite.
+   * Get the closest matching pre-rendered sprite from the star's own layer.
+   * (Layers share colors, so matching by color alone picked the wrong layer's
+   * sizes: foreground stars were capped at the background's 1.5px.)
    */
-  private getStarSprite(size: number, color: string): SpriteCache | undefined {
-    // Round size to nearest pre-rendered size for sprite reuse
-    const layers = ['background', 'middle', 'foreground'] as const;
+  private getStarSprite(star: CanvasStar): SpriteCache | undefined {
+    const sizeConfig = STAR_CONFIG.SIZE_BY_LAYER[star.layer];
+    const sizeSteps = 5;
+    let closestSize: number = sizeConfig.MIN;
+    let minDiff = Math.abs(star.size - closestSize);
 
-    for (const layer of layers) {
-      const sizeConfig = STAR_CONFIG.SIZE_BY_LAYER[layer];
-      const colors = STAR_CONFIG.COLORS_BY_LAYER[layer];
-
-      if ((colors as readonly string[]).includes(color)) {
-        // Find closest size in this layer
-        const sizeSteps = 5;
-        const minSize = sizeConfig.MIN;
-        const maxSize = sizeConfig.MAX;
-        let closestSize: number = minSize;
-        let minDiff = Math.abs(size - closestSize);
-
-        for (let i = 0; i < sizeSteps; i++) {
-          const testSize = minSize + (i / (sizeSteps - 1)) * (maxSize - minSize);
-          const diff = Math.abs(size - testSize);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closestSize = testSize;
-          }
-        }
-
-        const key = this.getStarSpriteKey(closestSize, color);
-        return this.starSprites.get(key);
+    for (let i = 0; i < sizeSteps; i++) {
+      const testSize = sizeConfig.MIN + (i / (sizeSteps - 1)) * (sizeConfig.MAX - sizeConfig.MIN);
+      const diff = Math.abs(star.size - testSize);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestSize = testSize;
       }
     }
 
-    return undefined;
+    return this.starSprites.get(this.getStarSpriteKey(closestSize, star.color));
   }
 
   /**
@@ -138,12 +125,5 @@ export class SpriteRenderer {
    */
   private getStarSpriteKey(size: number, color: string): string {
     return `${size.toFixed(2)}-${color}`;
-  }
-
-  /**
-   * Clear all sprite caches (useful for cleanup).
-   */
-  clear(): void {
-    this.starSprites.clear();
   }
 }

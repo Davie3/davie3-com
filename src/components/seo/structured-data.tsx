@@ -1,6 +1,7 @@
 import { SEO_DATA } from '@/constants/config/seo-config';
 import { PERSONAL_INFO, PAGE_DESCRIPTIONS, PROFESSIONAL_TITLES } from '@/constants/shared';
 import { EXTERNAL_URLS, ALL_PLATFORMS } from '@/constants/urls';
+import { serializeJsonLd } from '@/lib/utils/json-ld-utils';
 
 import type { GitHubRepo } from '@/types/api-types';
 import type { JSX } from 'react';
@@ -144,7 +145,7 @@ export function StructuredData({
     <script
       id={id}
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(document) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(document) }}
     />
   );
 }

@@ -31,7 +31,8 @@ export function Label({
       >
         {children}
         {required && (
-          <span className="ml-0.5 font-bold" aria-label="required">
+          // The field's `required` attribute is what assistive tech announces
+          <span className="ml-0.5 font-bold" aria-hidden="true">
             *
           </span>
         )}

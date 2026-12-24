@@ -32,13 +32,10 @@ export function Button({
       disabled={isDisabled}
       className={cn(
         // Base styles
-        'flex-center relative inline-flex gap-2.5',
+        'relative flex-center inline-flex gap-2.5',
         'text-sm font-bold tracking-wide uppercase',
         'rounded-lg border-2 transition-all duration-200',
         'group overflow-hidden',
-
-        // Focus styles
-        'focus:ring-2 focus:ring-offset-2 focus:outline-none',
 
         // Size variants
         size === 'sm' && 'px-4 py-2 text-xs',
@@ -60,9 +57,10 @@ export function Button({
       {...props}
     >
       {/* Loading spinner */}
-      <div aria-live="polite" aria-atomic="true">
+      {/* <span>s, not <div>s: a <button> may only contain phrasing content */}
+      <span aria-live="polite" aria-atomic="true">
         {loading && (
-          <div className="flex-center absolute inset-0 bg-inherit">
+          <span className="absolute inset-0 flex-center bg-inherit">
             <svg
               className="h-5 w-5 animate-spin"
               xmlns="http://www.w3.org/2000/svg"
@@ -85,9 +83,9 @@ export function Button({
               />
             </svg>
             <span className="sr-only">Loading...</span>
-          </div>
+          </span>
         )}
-      </div>
+      </span>
 
       {/* Content */}
       <span
@@ -101,7 +99,10 @@ export function Button({
 
       {/* Shimmer effect on hover (only for primary) */}
       {variant === 'primary' && !isDisabled && (
-        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
+        <span
+          className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
+          aria-hidden="true"
+        />
       )}
     </button>
   );

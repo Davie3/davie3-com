@@ -35,5 +35,4 @@ export type NavLink = {
   readonly name: string;
   /** Checked against the app's routes (`typedRoutes`). */
   readonly href: Route;
-  readonly openInNewTab?: boolean;
 };

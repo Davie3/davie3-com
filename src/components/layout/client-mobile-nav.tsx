@@ -6,7 +6,7 @@ import { useState, useEffect, useRef, useCallback, type JSX } from 'react';
 import { createPortal } from 'react-dom';
 
 import { ANIMATE_DELAY_CLASSES } from '@/constants/config/animation-config';
-import { NAV_LINKS, type NavLink } from '@/constants/config/navigation-config';
+import { NAV_LINKS } from '@/constants/config/navigation-config';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { useLockBody } from '@/hooks/use-lock-body';
 
@@ -68,14 +68,9 @@ export function ClientMobileNav(): JSX.Element {
         </button>
         <nav className="mt-16">
           <ul className="flex flex-col items-center gap-6">
-            {NAV_LINKS.map((link: NavLink, index) => (
+            {NAV_LINKS.map((link, index) => (
               <li key={link.name} className={`mobile-nav-item ${ANIMATE_DELAY_CLASSES[index]}`}>
-                <Link
-                  href={link.href}
-                  target={link.openInNewTab ? '_blank' : undefined}
-                  rel={link.openInNewTab ? 'noopener noreferrer' : undefined}
-                  className="transition-colors-standard text-2xl"
-                >
+                <Link href={link.href} className="text-2xl transition-colors-standard">
                   {link.name}
                 </Link>
               </li>
@@ -90,22 +85,22 @@ export function ClientMobileNav(): JSX.Element {
     <div className="md:hidden">
       <button
         onClick={toggleMenu}
-        className="relative z-50 cursor-pointer rounded-lg border-0 bg-transparent p-2 focus:ring-2 focus:outline-none"
+        className="relative z-50 cursor-pointer rounded-lg border-0 bg-transparent p-2"
         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={isOpen}
         aria-controls="mobile-menu"
       >
-        <div className="flex flex-col gap-1.5">
+        <span className="flex flex-col gap-1.5" aria-hidden="true">
           <span
-            className={`transition-standard block h-0.5 w-6 bg-white ${isOpen ? 'translate-y-1.5 rotate-45' : ''}`}
+            className={`block h-0.5 w-6 bg-white transition-standard ${isOpen ? 'translate-y-1.5 rotate-45' : ''}`}
           ></span>
           <span
-            className={`transition-standard block h-0.5 w-6 bg-white ${isOpen ? 'opacity-0' : ''}`}
+            className={`block h-0.5 w-6 bg-white transition-standard ${isOpen ? 'opacity-0' : ''}`}
           ></span>
           <span
-            className={`transition-standard block h-0.5 w-6 bg-white ${isOpen ? '-translate-y-1.5 -rotate-45' : ''}`}
+            className={`block h-0.5 w-6 bg-white transition-standard ${isOpen ? '-translate-y-1.5 -rotate-45' : ''}`}
           ></span>
-        </div>
+        </span>
       </button>
 
       {isOpen && typeof document !== 'undefined' && createPortal(mobileMenu, document.body)}

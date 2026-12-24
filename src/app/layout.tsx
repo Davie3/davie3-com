@@ -6,8 +6,9 @@ import { RightSidebar } from '@/components/layout/right-sidebar';
 import { StructuredData } from '@/components/seo/structured-data';
 import { AnimatedBackground } from '@/components/ui/animated-background';
 import { SITE_METADATA } from '@/constants/config/site-metadata';
+import { shouldEnableAnalytics } from '@/env';
 import { fontVariables } from '@/lib/fonts';
-import { shouldEnableAnalytics } from '@/lib/utils/environment';
+import { cn } from '@/lib/utils/class-utils';
 
 import type { Metadata, Viewport } from 'next';
 import type { JSX } from 'react';
@@ -29,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>): JSX.Element {
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" className={cn(fontVariables, 'h-full')}>
       <head>
         <StructuredData websiteVariant="full" />
         {/* Preconnect hints for analytics domains */}
@@ -70,9 +71,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${fontVariables} flex min-h-screen flex-col bg-black pt-16 text-white antialiased`}
-      >
+      <body className="flex min-h-screen flex-col pt-16 antialiased">
         {/* Skip to main content link for keyboard navigation */}
         <a
           href="#main-content"

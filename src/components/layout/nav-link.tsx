@@ -9,26 +9,21 @@ import type { JSX } from 'react';
 type NavLinkProps = {
   href: Route;
   children: React.ReactNode;
-  target?: string;
-  rel?: string;
   className?: string;
 };
 
-export function NavLink({ href, children, target, rel, className }: NavLinkProps): JSX.Element {
+export function NavLink({ href, children, className }: NavLinkProps): JSX.Element {
   const pathname = usePathname();
   const isActive = pathname === href;
 
   return (
-    <Link
-      href={href}
-      target={target}
-      rel={rel}
-      className={className}
-      aria-current={isActive ? 'page' : undefined}
-    >
+    <Link href={href} className={className} aria-current={isActive ? 'page' : undefined}>
       {children}
       {isActive && (
-        <div className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full" />
+        <span
+          className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 transform rounded-full bg-electric-cyan"
+          aria-hidden="true"
+        />
       )}
     </Link>
   );

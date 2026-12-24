@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { ANIMATE_DELAY_CLASSES } from '@/constants/config/animation-config';
-import { NAV_LINKS, type NavLink } from '@/constants/config/navigation-config';
+import { NAV_LINKS } from '@/constants/config/navigation-config';
 
 import { ClientMobileNav } from './client-mobile-nav';
 import { NavLink as ClientNavLink } from './nav-link';
@@ -27,12 +27,10 @@ export function AppHeader(): JSX.Element {
 
         <div className="hidden md:block">
           <ul className="flex items-center gap-4">
-            {NAV_LINKS.map((link: NavLink, index) => (
+            {NAV_LINKS.map((link, index) => (
               <li key={link.name} className={`nav-item ${ANIMATE_DELAY_CLASSES[index]}`}>
                 <ClientNavLink
                   href={link.href}
-                  target={link.openInNewTab ? '_blank' : undefined}
-                  rel={link.openInNewTab ? 'noopener noreferrer' : undefined}
                   className="relative px-5 py-3 font-medium transition-all duration-300"
                 >
                   {link.name}

@@ -21,17 +21,17 @@ export default function NotFound(): JSX.Element {
           <div className="relative mb-8">
             <div
               style={{ fontSize: NOT_FOUND_PAGE.HEADING_SIZE.MOBILE }}
-              className="animate-pulse bg-gradient-to-r bg-clip-text font-bold text-transparent md:hidden"
+              className="animate-pulse bg-gradient-to-r from-electric-cyan to-safety-orange bg-clip-text font-bold text-transparent md:hidden"
             >
               {NOT_FOUND_PAGE.HEADING_404}
             </div>
             <div
               style={{ fontSize: NOT_FOUND_PAGE.HEADING_SIZE.DESKTOP }}
-              className="hidden animate-pulse bg-gradient-to-r bg-clip-text font-bold text-transparent md:block"
+              className="hidden animate-pulse bg-gradient-to-r from-electric-cyan to-safety-orange bg-clip-text font-bold text-transparent md:block"
             >
               {NOT_FOUND_PAGE.HEADING_404}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-r blur-3xl" />
+            <div className="absolute inset-0 bg-gradient-to-r from-electric-cyan/20 to-safety-orange/20 blur-3xl" />
           </div>
 
           {/* Error Message */}

@@ -1,8 +1,16 @@
+import 'server-only';
+
 import { z } from 'zod';
 
 /**
- * Server-side environment variables schema
- * These are private and only accessible on the server (API routes, server components)
+ * Environment validation, server only (`server-only` fails the build if a
+ * client component imports this, so Zod never ships to the browser). Client
+ * components read `process.env.NEXT_PUBLIC_*` directly, which Next inlines at
+ * build time.
+ */
+
+/**
+ * Private variables, parsed on each `getServerEnv()` call.
  */
 const serverSchema = z.object({
   TURNSTILE_SECRET_KEY: z.string().min(1, 'TURNSTILE_SECRET_KEY is required'),
@@ -12,10 +20,10 @@ const serverSchema = z.object({
 });
 
 /**
- * Client-side environment variables schema (NEXT_PUBLIC_*)
- * These are public and exposed to the browser
+ * Public variables (NEXT_PUBLIC_*). Validated when this module loads, which
+ * the root layout does during the build: a missing site key fails the build.
  */
-const clientSchema = z.object({
+const publicSchema = z.object({
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z
     .string()
     .min(1, 'NEXT_PUBLIC_TURNSTILE_SITE_KEY is required for production'),
@@ -23,49 +31,22 @@ const clientSchema = z.object({
   NEXT_PUBLIC_VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
 });
 
-/**
- * Infer client environment variable types from schema
- * Reflects validated shape where required fields are guaranteed to exist
- */
-type ClientParsedEnv = z.infer<typeof clientSchema>;
+const publicEnv = publicSchema.parse(process.env);
 
 /**
- * Validate client environment variables at build time
- * Only runs server-side (during build), not in browser where process.env is empty
- * If validation fails, the build will crash, preventing broken deployments
+ * Analytics: `NEXT_PUBLIC_ENABLE_ANALYTICS` if set, otherwise on for Vercel
+ * production and preview deployments and off locally.
  */
-if (typeof window === 'undefined') {
-  clientSchema.parse(process.env);
-}
+export const shouldEnableAnalytics =
+  publicEnv.NEXT_PUBLIC_ENABLE_ANALYTICS === undefined
+    ? publicEnv.NEXT_PUBLIC_VERCEL_ENV === 'production' ||
+      publicEnv.NEXT_PUBLIC_VERCEL_ENV === 'preview'
+    : publicEnv.NEXT_PUBLIC_ENABLE_ANALYTICS === 'true';
 
 /**
- * Type-asserted process.env for cleaner access to validated environment variables
- * The validation above guarantees these values match the ClientParsedEnv type
+ * Private variables for server actions and route handlers.
+ * @throws {ZodError} if a variable is missing or invalid
  */
-const validatedProcessEnv = process.env as unknown as ClientParsedEnv;
-
-/**
- * Public environment variables for client-side use
- * Next.js inlines these values at build time by detecting direct process.env access
- */
-export const env = {
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: validatedProcessEnv.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-
-  NEXT_PUBLIC_ENABLE_ANALYTICS:
-    validatedProcessEnv.NEXT_PUBLIC_ENABLE_ANALYTICS === 'true' ||
-    (validatedProcessEnv.NEXT_PUBLIC_ENABLE_ANALYTICS === undefined &&
-      (validatedProcessEnv.NEXT_PUBLIC_VERCEL_ENV === 'production' ||
-        validatedProcessEnv.NEXT_PUBLIC_VERCEL_ENV === 'preview')),
-} as const;
-
-/**
- * Server-side environment variables getter
- * Call this in API routes or server components to access private env vars
- * @throws {ZodError} if environment variables are invalid
- */
-export function getServerEnv() {
-  if (typeof window !== 'undefined') {
-    throw new Error('getServerEnv should only be called on the server');
-  }
+export function getServerEnv(): z.infer<typeof serverSchema> {
   return serverSchema.parse(process.env);
 }
