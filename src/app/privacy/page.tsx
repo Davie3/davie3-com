@@ -1,8 +1,10 @@
+import Link from 'next/link';
+
 import { Card, CardContent } from '@/components/ui/card';
 import { PageTransition } from '@/components/ui/page-transition';
 import { PrivacySection } from '@/components/ui/privacy-section';
-import { PAGE_METADATA } from '@/constants/config/seo-config';
-import { PAGE_LAST_MODIFIED } from '@/constants/site-metadata';
+import { PAGE_LAST_MODIFIED, PAGE_METADATA } from '@/constants/config/site-metadata';
+import { INTERNAL_ROUTES } from '@/constants/urls';
 import { createPacificDate } from '@/lib/utils/date-utils';
 
 import type { Metadata } from 'next';
@@ -462,9 +464,9 @@ export default function PrivacyPage(): JSX.Element {
           <p className="leading-relaxed">
             If you have any questions about this Privacy Policy or wish to exercise your rights,
             please contact me through my{' '}
-            <a href="/contact" className="underline transition-colors">
+            <Link href={INTERNAL_ROUTES.CONTACT} className="underline transition-colors">
               contact form
-            </a>{' '}
+            </Link>{' '}
             or reach out via my social media channels.
           </p>
         </PrivacySection>

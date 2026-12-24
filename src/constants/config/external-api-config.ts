@@ -7,5 +7,6 @@ export const EXTERNAL_API = {
 } as const;
 
 export const CLOUDFLARE_API = {
+  TURNSTILE_ORIGIN: 'https://challenges.cloudflare.com',
   TURNSTILE_VERIFY_ENDPOINT: 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
 } as const;

@@ -35,7 +35,7 @@ export function FormField({
       {error && (
         <p
           id={`${name}-error`}
-          className="animate-[slideIn_0.2s_ease-out] text-sm font-medium"
+          className="animate-[fadeInUp_0.2s_ease-out] text-sm font-medium"
           role="alert"
         >
           {error}

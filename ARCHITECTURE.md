@@ -34,15 +34,15 @@ src/
 ├── constants/
 │   ├── config/      *-config.ts: SEO, nav, redirects, animation, email, APIs
 │   ├── pages/       *-page.ts: page copy
-│   └── shared.ts, urls.ts, site-metadata.ts, ui-components.ts
+│   └── shared.ts, urls.ts, ui-components.ts
 ├── hooks/           use-focus-trap, use-lock-body (mobile nav)
 ├── lib/
-│   ├── fonts.ts     next/font: DM Serif Display, IBM Plex Sans, Bebas Neue
+│   ├── fonts.ts     next/font: IBM Plex Sans, Bebas Neue
 │   ├── github.ts    Portfolio repos (GitHub REST, 'use cache')
-│   └── utils/       sanitize, email-template, date, class (cn), canvas/particles
+│   └── utils/       sanitize, email-template, form-data, json-ld, date, class (cn), canvas/particles
 ├── templates/email/ contact-form.ts (HTML email body as a string)
 ├── types/           *-types.ts: Zod schemas and inferred types
-└── env.ts           Environment validation
+└── env.ts           Environment validation (server only)
 public/              icons/, images/, llms.txt
 ```
 
@@ -55,6 +55,13 @@ public/              icons/, images/, llms.txt
 - With Cache Components, Next keeps recently visited pages mounted but hidden (React `<Activity>`), so client state like a half-typed message survives back-and-forth navigation.
 - The root layout adds JSON-LD, a skip link (to `#main-content`, the wrapper around each page) and [speculation rules](https://developer.mozilla.org/docs/Web/API/Speculation_Rules_API) that prerender `/about` and `/portfolio` and prefetch `/contact` and `/privacy`.
 
+### Metadata and SEO
+
+- `constants/config/site-metadata.ts` holds `SITE_METADATA` (root layout), `PAGE_METADATA` and `PAGE_LAST_MODIFIED` (sitemap, privacy page). Each page's entry comes from `pageMetadata({ path, title, description })`, which sets the title, the canonical URL and the OpenGraph/Twitter URL and title for that path, keeping the shared image and site name. Next merges metadata shallowly, so without it every page inherited the home page's canonical URL and share tags.
+- Page titles are the page part only (`About - System Development Engineer`); the root template appends `| David Griffin`.
+- JSON-LD (`components/seo/structured-data.tsx`) is serialized with `serializeJsonLd()`, which escapes `<` so a repo description can't close the `<script>`.
+- The Turnstile `preconnect`/`dns-prefetch` hints are `<link>` elements in `contact/page.tsx`, which React hoists into `<head>`. (`ReactDOM.preconnect()` only sends them in the RSC payload, so they'd be missing from the prerendered HTML.)
+
 ### Data fetching
 
 `getPortfolioRepos()` (`src/lib/github.ts`) fetches the public non-fork repos from GitHub's search API (no token), validates them with `GITHUB_REPO_SEARCH_SCHEMA` and sorts by size. It's a `'use cache'` function with the tag `github-repos`. Language dot colors come from `LANGUAGE_COLORS` in the portfolio page.
@@ -65,11 +72,11 @@ Without a token, search allows 10 requests a minute per IP (the core repos API o
 
 ## Environment
 
-`src/env.ts` validates variables with Zod:
+`src/env.ts` validates variables with Zod. It starts with `import 'server-only'`, so importing it from a client component fails the build and Zod never ships to the browser.
 
-- **Client** (`NEXT_PUBLIC_*`): validated at build time on the server; a missing `NEXT_PUBLIC_TURNSTILE_SITE_KEY` fails the build. Exposed as the `env` object.
-- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call and throws in the browser.
-- **Analytics**: `NEXT_PUBLIC_ENABLE_ANALYTICS` overrides the default, which is on for Vercel production and preview and off locally.
+- **Public** (`NEXT_PUBLIC_*`): validated when the module loads, which the root layout does during the build; a missing `NEXT_PUBLIC_TURNSTILE_SITE_KEY` fails the build. Client components read `process.env.NEXT_PUBLIC_*` directly, which Next inlines.
+- **Server**: `getServerEnv()` parses `TURNSTILE_SECRET_KEY` and the `SENDGRID_*` variables on each call.
+- **Analytics**: `shouldEnableAnalytics` follows `NEXT_PUBLIC_ENABLE_ANALYTICS` if it's set; otherwise analytics is on for Vercel production and preview and off locally.
 
 `.env.example` lists every variable.
 
@@ -93,10 +100,11 @@ Without a token, search allows 10 requests a minute per IP (the core repos API o
 
 ## Styling
 
-- Theme "Midnight Industrial": colors are CSS variables in `:root` in `globals.css` (`--color-navy*`, `--color-electric-cyan`, `--color-safety-orange`, `--color-cream`, `--color-silver`, plus semantic aliases). A `prefers-contrast: high` block brightens them.
-- Shared classes (`.glass`, `.section-label`, keyframes and `animate-*` helpers) live in `globals.css`.
-- There is no custom Tailwind theme (no `tailwind.config.ts`, no `@theme`), so the palette has no named utilities: `text-electric-cyan` and similar generate no CSS. Use the variables directly (`text-(--color-electric-cyan)`, or in `globals.css`) or add a `@theme` block. A JS config was ignored from July 2025 to December 2026, because Tailwind 4 never loads one without `@config`. Its unused class names were removed with no visual change.
-- `cn()` merges classes (clsx + tailwind-merge). Prettier sorts Tailwind classes.
+- Theme "Midnight Industrial": the palette (`navy`, `electric-cyan`, `safety-orange`, `cream`, `silver`) is a Tailwind `@theme static` block in `globals.css`, so it works as utilities (`text-electric-cyan`, `from-safety-orange/20`) and as `var(--color-*)`; `static` emits every variable even if no utility uses it. Semantic aliases (`--color-foreground`, `--color-accent`, `--color-accent-warm`) are plain `:root` variables. A `prefers-contrast: high` block brightens the palette.
+- Fonts: next/font sets `--font-ibm-plex-sans` and `--font-bebas-neue` on `<html>`; `@theme inline` maps them to `font-sans` (the body font) and `font-accent` (`.section-label`).
+- Cascade layers: element defaults are in `@layer base`, named classes (`.glass`, `.section-label`, mobile menu, entrances) in `@layer components`, and `flex-center`/`transition-*-standard` are `@utility`. Tailwind utilities therefore override all of them. (Until December 2026 these rules were unlayered and silently beat utilities, e.g. `bg-black text-white` on `<body>`.)
+- History: a JS `tailwind.config.ts` was ignored from July 2025 to December 2026, because Tailwind 4 never loads one without `@config`, and its class names generated no CSS. The ones that hid content (the 404 heading, the active nav dot, the sidebar lines) were restored with the `@theme` colors.
+- `cn()` merges classes (clsx + tailwind-merge). Prettier sorts Tailwind classes, reading the theme from `globals.css` (`tailwindStylesheet`) and inside `cn()` calls (`tailwindFunctions`).
 - Animations are CSS: keyframes and entrance classes (`sidebar-enter-*`, `footer-enter`, `animate-stagger-fade-in`) in `globals.css`, plus the view-transition rules for page changes. There's no animation library. All of it respects `prefers-reduced-motion` (delayed entrances show at once, page changes swap instantly).
 - `AnimatedBackground` is a canvas starfield: pre-rendered star sprites, viewport culling, `requestAnimationFrame`, parallax layers.
 - Images use `next/image`, served as AVIF or WebP.

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import { CANVAS_CONFIG } from '@/constants/config/animation-config';
+import { CANVAS_CONFIG, SHOOTING_STAR_CONFIG } from '@/constants/config/animation-config';
 import { drawShootingStar, isInViewport } from '@/lib/utils/canvas-utils';
 import {
   generateStarsByLayer,
@@ -44,7 +44,7 @@ function createParticles(width: number, height: number): Particles {
         height,
       ),
     },
-    shootingStarPool: new ShootingStarPool(5),
+    shootingStarPool: new ShootingStarPool(SHOOTING_STAR_CONFIG.POOL_SIZE),
   };
 }
 

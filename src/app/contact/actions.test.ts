@@ -17,6 +17,9 @@ vi.hoisted(() => {
   process.env.SENDGRID_FROM_EMAIL = 'from@example.com';
 });
 
+// `server-only` throws outside Next's server bundle; Vitest is plain Node.
+vi.mock('server-only', () => ({}));
+
 vi.mock('next/headers', () => ({
   headers: () => Promise.resolve(new Headers({ 'cf-connecting-ip': '203.0.113.7' })),
 }));

@@ -1,3 +1,5 @@
+import { SHOOTING_STAR_CONFIG } from '@/constants/config/animation-config';
+
 import type { ShootingStar } from '@/types/config-types';
 
 /**
@@ -29,7 +31,7 @@ export function drawShootingStar(ctx: CanvasRenderingContext2D, shootingStar: Sh
 
   // Create linear gradient for trail effect
   const gradient = ctx.createLinearGradient(x, y, endX, endY);
-  gradient.addColorStop(0, '#ff6b35');
+  gradient.addColorStop(0, SHOOTING_STAR_CONFIG.COLOR);
   gradient.addColorStop(1, 'transparent');
 
   ctx.strokeStyle = gradient;

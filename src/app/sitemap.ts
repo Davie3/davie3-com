@@ -1,5 +1,5 @@
 import { SITEMAP_CONFIG } from '@/constants/config/seo-automation-config';
-import { PAGE_LAST_MODIFIED } from '@/constants/site-metadata';
+import { PAGE_LAST_MODIFIED } from '@/constants/config/site-metadata';
 import { EXTERNAL_URLS } from '@/constants/urls';
 import { createPacificDate } from '@/lib/utils/date-utils';
 

@@ -36,7 +36,7 @@ export function Alert({
         // Base styles
         'relative rounded-lg border-2 p-4',
         'flex items-start gap-3',
-        'animate-[slideIn_0.3s_ease-out]',
+        'animate-[fadeInUp_0.3s_ease-out]',
         className,
       )}
       {...props}
@@ -54,7 +54,7 @@ export function Alert({
         <button
           type="button"
           onClick={onDismiss}
-          className="flex-shrink-0 rounded p-1 transition-colors duration-200 hover:bg-white/10 focus:ring-2 focus:outline-none"
+          className="flex-shrink-0 rounded p-1 transition-colors duration-200 hover:bg-white/10"
           aria-label="Dismiss alert"
         >
           <X className="h-4 w-4" />

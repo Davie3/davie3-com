@@ -1,26 +1,19 @@
-import { DM_Serif_Display, IBM_Plex_Sans, Bebas_Neue } from 'next/font/google';
+import { IBM_Plex_Sans, Bebas_Neue } from 'next/font/google';
 
 /**
  * Font configurations for the application.
- * Centralized font setup for consistency across the app.
  *
  * Typography System - "Midnight Industrial":
- * - Display: DM Serif Display (editorial sophistication)
  * - Body: IBM Plex Sans (technical refinement)
  * - Accent: Bebas Neue (industrial impact)
+ *
+ * The variables are set on <html> and mapped to the `font-sans` and
+ * `font-accent` theme fonts in globals.css (`@theme inline`).
  */
-
-const dmSerifDisplay = DM_Serif_Display({
-  weight: '400',
-  variable: '--font-display',
-  subsets: ['latin'],
-  display: 'swap',
-  preload: true,
-});
 
 const ibmPlexSans = IBM_Plex_Sans({
   weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+  variable: '--font-ibm-plex-sans',
   subsets: ['latin'],
   display: 'swap',
   preload: true,
@@ -28,13 +21,13 @@ const ibmPlexSans = IBM_Plex_Sans({
 
 const bebasNeue = Bebas_Neue({
   weight: '400',
-  variable: '--font-accent',
+  variable: '--font-bebas-neue',
   subsets: ['latin'],
   display: 'swap',
   preload: false,
 });
 
 /**
- * Font variable classes for use in className props.
+ * Font variable classes for the <html> element.
  */
-export const fontVariables = `${dmSerifDisplay.variable} ${ibmPlexSans.variable} ${bebasNeue.variable}`;
+export const fontVariables = `${ibmPlexSans.variable} ${bebasNeue.variable}`;

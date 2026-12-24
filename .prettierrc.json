@@ -7,5 +7,7 @@
   "arrowParens": "always",
   "endOfLine": "lf",
   "proseWrap": "preserve",
-  "plugins": ["prettier-plugin-tailwindcss", "prettier-plugin-packagejson", "prettier-plugin-sh"]
+  "plugins": ["prettier-plugin-tailwindcss", "prettier-plugin-packagejson", "prettier-plugin-sh"],
+  "tailwindStylesheet": "./src/app/globals.css",
+  "tailwindFunctions": ["cn"]
 }

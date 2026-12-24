@@ -33,7 +33,7 @@ export function Textarea({
           'w-full rounded-lg px-4 py-3.5 font-medium',
           'backdrop-blur-sm',
           'border-2 transition-all duration-200',
-          'min-h-[120px] resize-y outline-none focus:ring-2',
+          'min-h-[120px] resize-y',
 
           // Variant styles
           variant === 'default' && 'focus:shadow-[0_0_12px_rgba(0,212,255,0.15)]',
@@ -48,15 +48,9 @@ export function Textarea({
         )}
         aria-invalid={variant === 'error'}
         aria-describedby={
-          error
-            ? props.id
-              ? `${props.id}-error`
-              : undefined
-            : showCounter
-              ? props.id
-                ? `${props.id}-char-count`
-                : undefined
-              : undefined
+          props.id
+            ? cn(error && `${props.id}-error`, showCounter && `${props.id}-char-count`) || undefined
+            : undefined
         }
         {...props}
       />

@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Turnstile } from '@/components/ui/turnstile-widget';
 import { CONTACT_FORM_CONSTRAINTS } from '@/constants/config/form-config';
 import { CONTACT_FORM } from '@/constants/pages/contact-page';
-import { FORM_MESSAGES } from '@/constants/ui-components';
+import { UI_MESSAGES } from '@/constants/shared';
 import { CONTACT_FORM_FIELD_NAMES, readContactFormValues } from '@/lib/utils/form-data-utils';
 
 import type { ContactFormField, ContactFormState } from '@/types/form-types';
@@ -68,7 +68,7 @@ function ContactFormBody({ onReset }: ContactFormBodyProps): JSX.Element {
     return (
       <Card variant="elevated" className="animate-stagger-fade-in mx-auto max-w-3xl">
         <CardContent className="space-y-6 py-12 text-center">
-          <div className="flex-center mx-auto h-20 w-20 rounded-lg border-2">
+          <div className="mx-auto flex-center h-20 w-20 rounded-lg border-2">
             <CircleCheck className="h-10 w-10" />
           </div>
           <div className="space-y-3">
@@ -208,11 +208,15 @@ function ContactFormBody({ onReset }: ContactFormBodyProps): JSX.Element {
             </FormField>
           </fieldset>
 
-          <FormField label={CONTACT_FORM.LABEL_CAPTCHA} name="turnstile-captcha">
+          {/* The widget is an iframe, not a labelable control, so a group names it instead of a <label> */}
+          <div role="group" aria-labelledby="turnstile-captcha-label" className="space-y-2">
+            <p id="turnstile-captcha-label" className="text-sm font-medium tracking-wide">
+              {CONTACT_FORM.LABEL_CAPTCHA}
+            </p>
             <div className="flex justify-center pt-2">
               <Turnstile ref={turnstileRef} />
             </div>
-          </FormField>
+          </div>
 
           {showCaptchaError && (
             <Alert
@@ -226,7 +230,7 @@ function ContactFormBody({ onReset }: ContactFormBodyProps): JSX.Element {
           )}
 
           <Button type="submit" variant="primary" size="lg" loading={isPending} className="w-full">
-            {isPending ? FORM_MESSAGES.SUBMITTING : FORM_MESSAGES.SUBMIT}
+            {isPending ? UI_MESSAGES.FORM_SUBMITTING : UI_MESSAGES.FORM_SUBMIT}
           </Button>
 
           {state.status === 'error' && <Alert variant="error">{CONTACT_FORM.ERROR_MESSAGE}</Alert>}

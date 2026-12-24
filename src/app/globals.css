@@ -1,564 +1,377 @@
 @import 'tailwindcss';
 
-/* Screen reader only utility */
-/* Component utilities */
-.section-label {
-  font-family: var(--font-accent);
-  font-size: 0.875rem; /* text-sm */
-  letter-spacing: 0.05em; /* tracking-wider */
-  text-transform: uppercase;
-  color: var(--color-silver);
-}
-
-@layer utilities {
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  .not-sr-only {
-    position: static;
-    width: auto;
-    height: auto;
-    padding: 0;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-  }
-}
-
-/* Define the color palette using CSS variables */
-/* Theme: "Midnight Industrial" - Dark blue anchored with unexpected accents */
-:root {
-  /* Base Colors */
-  --color-navy: #0a1628; /* Deep navy base - richer, darker */
-  --color-navy-light: #152238; /* Lighter navy variation */
-  --color-navy-accent: #1f2d44; /* Mid-tone navy for cards */
-
-  /* Accent Colors */
+/*
+ * Theme "Midnight Industrial": dark navy anchored with unexpected accents.
+ * Palette colors are Tailwind theme variables, so they work both as utilities
+ * (`text-electric-cyan`, `bg-navy`) and as `var(--color-*)`. `static` emits
+ * every variable even when no utility uses it (components read them directly).
+ */
+@theme static {
+  --color-navy: #0a1628; /* Deep navy base */
   --color-electric-cyan: #00d4ff; /* Sharp electric blue - primary accent */
   --color-safety-orange: #ff6b35; /* Unexpected energy accent */
   --color-cream: #f5f1e8; /* Warm cream for text */
-
-  /* Grays */
   --color-silver: #cbd5e1; /* Light gray */
-
-  /* Semantic Mappings */
-  --color-background: var(--color-navy);
-  --color-foreground: var(--color-cream);
-  --color-foreground-dark: var(--color-silver);
-  --color-accent: var(--color-electric-cyan);
-  --color-accent-warm: var(--color-safety-orange);
-
-  /* Z-index Scale - Systematic layering hierarchy */
-  --z-header: 50;
-  --z-overlay: 100;
-  --z-modal: 200;
-  --z-grain: 300; /* Grain texture overlay - top layer, non-interactive */
-
-  /* Animation Durations */
-  --animation-duration-fast: 0.2s; /* FAST */
-  --animation-duration-normal: 0.3s; /* NORMAL */
-  --animation-duration-medium: 0.4s; /* MEDIUM */
-  --animation-duration-slow: 0.5s; /* SLOW */
-  --animation-duration-slower: 0.7s; /* SLOWER */
 }
 
-/* Enhanced focus styles for better accessibility */
-*:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 0.375rem;
-}
-
-button:focus-visible,
-a:focus-visible,
-[role='button']:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 0.375rem;
-  /* High contrast box shadow for dark backgrounds */
-  box-shadow:
-    0 0 0 4px rgba(0, 212, 255, 0.2),
-    0 0 8px rgba(0, 212, 255, 0.3);
-}
-
-/* Ensure focus indicators are visible for all interactive elements */
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 0.375rem;
-}
-
-/* Apply enhanced base styles */
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem; /* Account for fixed header */
-}
-
-body {
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
-  background: var(--color-navy);
-  min-height: 100vh;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  position: relative;
-}
-
-/* Grain texture overlay for industrial aesthetic */
-/**
- * Grain texture overlay for "Midnight Industrial" aesthetic
- *
- * Performance Note:
- * - position: fixed + mix-blend-mode may cause recomposition on scroll/animation
- * - Low opacity (0.03) minimizes performance impact
- * - Alternative if performance issues arise: Use background-image on body (scrolls with content)
- * - Monitor: Lighthouse scroll performance & compositor layer analysis
- *
- * Current approach chosen for:
- * - Fixed texture maintains visual consistency during parallax scrolling
- * - Subtle grain enhances industrial aesthetic without heaviness
- * - Compatible with animated starfield background
+/*
+ * Fonts come from next/font (src/lib/fonts.ts), whose variables are set on
+ * <html>. `inline` makes `font-sans`/`font-accent` use them directly.
  */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: var(--z-grain);
-  mix-blend-mode: overlay;
+@theme inline {
+  --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-bebas-neue), ui-sans-serif, sans-serif;
 }
 
-/* Enhanced link styles */
-a {
-  color: var(--color-accent);
-  transition: color 0.2s ease;
-  text-decoration: none;
-}
-
-a:hover {
-  color: var(--color-accent-warm);
-  text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
-}
-
-/**
- * Opt-in animated underline for prose / text links.
- *
- * Applied via className (not the global `a` rule) so it never collides with
- * nav links, button-styled links, or card links that own their hover states.
- * Uses a background-image gradient that grows from left on hover; the global
- * prefers-reduced-motion block already neutralizes the transition.
- */
-.link-underline {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  background-size: 0% 1.5px;
-  transition: background-size 0.25s ease;
-}
-
-.link-underline:hover,
-.link-underline:focus-visible {
-  background-size: 100% 1.5px;
-}
-
-/* Glass morphism effect - Updated for Midnight Industrial */
-.glass {
-  background: rgba(21, 34, 56, 0.7);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 212, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-}
-
-/* Optimized glass effect for mobile devices */
-@media (max-width: 768px) {
-  .glass {
-    backdrop-filter: blur(6px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  }
-}
-
-/* Enhanced card styles - Midnight Industrial */
-.card {
-  background: rgba(31, 45, 68, 0.5);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 212, 255, 0.1);
-  border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  /* Fix text cutoff issues */
-  overflow: visible;
-  line-height: 1.6;
-}
-
-.card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(0, 212, 255, 0.3);
-  box-shadow: 0 20px 40px rgba(0, 212, 255, 0.2);
-}
-
-/* Optimized card effects for mobile devices */
-@media (max-width: 768px) {
-  .card {
-    backdrop-filter: blur(4px);
-  }
-
-  .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(96, 165, 250, 0.1);
-  }
-}
-
-/* Fix text cutoff in skill cards and other text containers */
-.card span,
-.card p,
-.card h1,
-.card h2,
-.card h3,
-.card h4,
-.card h5,
-.card h6 {
-  line-height: 1.6;
-  overflow: visible;
-}
-
-/* Smooth transitions for interactive elements */
-button,
-a,
-input,
-textarea,
-select {
-  transition: all 0.2s ease;
-}
-
-.writing-mode-vertical {
-  writing-mode: vertical-rl;
-}
-
-/* Reduce motion for users who prefer it */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  /* Disable expensive effects when motion is reduced */
-  .glass,
-  .card {
-    backdrop-filter: none !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-  }
-
-  /* Disable mobile menu animations for reduced motion */
-  .mobile-menu-overlay,
-  .mobile-menu-panel {
-    transition: none !important;
-  }
-
-  /* Disable parallax and transform animations */
-  .glow-on-hover::before {
-    animation: none !important;
-  }
-
-  .app-header-animation {
-    animation: none !important;
-  }
-
-  .nav-item {
-    animation: none !important;
-  }
-
-  /* Delayed entrances: show at once instead of after the delay */
-  .sidebar-enter-left,
-  .sidebar-enter-right,
-  .footer-enter {
-    animation: none !important;
-  }
-
-  /* Page transitions swap instantly */
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
+/* ------------------------------------------------------------------------ */
+/* Base: element defaults. In a layer, so utilities on an element win.      */
+/* ------------------------------------------------------------------------ */
+@layer base {
   :root {
-    --color-cream: #ffffff;
-    --color-silver: #e5e5e5;
-    --color-electric-cyan: #00f0ff;
-    --color-safety-orange: #ff8c5a;
+    /* Semantic aliases */
+    --color-foreground: var(--color-cream);
+    --color-accent: var(--color-electric-cyan);
+    --color-accent-warm: var(--color-safety-orange);
+
+    /* Z-index scale */
+    --z-overlay: 100;
+    --z-modal: 200;
+    --z-grain: 300; /* Grain texture overlay - top layer, non-interactive */
+
+    /* Animation durations */
+    --animation-duration-fast: 0.2s;
+    --animation-duration-normal: 0.3s;
+    --animation-duration-slow: 0.5s;
+    --animation-duration-slower: 0.7s;
   }
 
-  .glass {
-    background: rgba(255, 255, 255, 0.15) !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  /* Focus styles for every interactive element */
+  *:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
   }
 
   button:focus-visible,
   a:focus-visible,
   [role='button']:focus-visible {
-    outline: 3px solid #00f0ff !important;
-    outline-offset: 2px !important;
+    /* High contrast box shadow for dark backgrounds */
+    box-shadow:
+      0 0 0 4px rgba(0, 212, 255, 0.2),
+      0 0 8px rgba(0, 212, 255, 0.3);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* Account for fixed header */
+  }
+
+  body {
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    background: var(--color-navy);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    position: relative;
+  }
+
+  /**
+   * Grain texture overlay. position: fixed + mix-blend-mode can cause
+   * recomposition on scroll; the low opacity (0.03) keeps the cost small. If it
+   * shows up in Lighthouse, move it to a background-image on body instead.
+   */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: var(--z-grain);
+    mix-blend-mode: overlay;
+  }
+
+  a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-accent-warm);
+    text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+  }
+
+  /* Smooth transitions for interactive elements (utilities can override) */
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    transition: all 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Page transitions swap instantly */
+    ::view-transition-old(*),
+    ::view-transition-new(*),
+    ::view-transition-group(*) {
+      animation-duration: 0s !important;
+      animation-delay: 0s !important;
+    }
+  }
+
+  @media (prefers-contrast: high) {
+    :root {
+      --color-cream: #ffffff;
+      --color-silver: #e5e5e5;
+      --color-electric-cyan: #00f0ff;
+      --color-safety-orange: #ff8c5a;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    [role='button']:focus-visible {
+      outline: 3px solid #00f0ff !important;
+      outline-offset: 2px !important;
+    }
   }
 }
 
-/* Additional mobile performance optimizations */
-@media (max-width: 480px) {
-  /* Further reduce effects on small screens */
+/* ------------------------------------------------------------------------ */
+/* Components: named classes used in markup. Utilities still win over them. */
+/* ------------------------------------------------------------------------ */
+@layer components {
+  .section-label {
+    font-family: var(--font-accent);
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-silver);
+  }
+
+  /**
+   * Opt-in animated underline for prose / text links. Applied via className
+   * (not the global `a` rule) so it never collides with nav, button or card
+   * links that own their hover states.
+   */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 1.5px;
+    transition: background-size 0.25s ease;
+  }
+
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1.5px;
+  }
+
+  /* Glass morphism (lighter blur on smaller screens) */
   .glass {
-    backdrop-filter: blur(3px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    background: rgba(21, 34, 56, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 212, 255, 0.15);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   }
 
-  .card {
-    backdrop-filter: blur(2px);
+  @media (max-width: 768px) {
+    .glass {
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
   }
 
-  .card:hover {
-    transform: none;
-    box-shadow: 0 4px 8px rgba(96, 165, 250, 0.08);
+  @media (max-width: 480px) {
+    .glass {
+      backdrop-filter: blur(3px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
   }
-}
 
-/* Header Animations - CSS replacements for Framer Motion */
-@keyframes slideInFromTop {
-  from {
-    transform: translateY(-100px);
+  @media (prefers-reduced-motion: reduce) {
+    .glass {
+      backdrop-filter: none !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    }
+  }
+
+  @media (prefers-contrast: high) {
+    .glass {
+      background: rgba(255, 255, 255, 0.15) !important;
+      border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    }
+  }
+
+  .writing-mode-vertical {
+    writing-mode: vertical-rl;
+  }
+
+  /* Timeline track glow on the about page */
+  .timeline-entry {
+    border-image: linear-gradient(to bottom, rgba(0, 212, 255, 0.3), rgba(0, 212, 255, 0.1)) 1;
+  }
+
+  /* Header and nav entrance */
+  .app-header-animation {
+    animation: slideInFromTop var(--animation-duration-slow) ease-out;
+  }
+
+  .nav-item {
+    animation: fadeInUp var(--animation-duration-normal) ease-out both;
+  }
+
+  /* Mobile menu */
+  .mobile-menu-overlay {
+    pointer-events: none;
     opacity: 0;
+    transition: opacity 0.3s ease-in-out;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 
-@keyframes fadeInUp {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
+  .mobile-menu-overlay.open {
     opacity: 1;
+    pointer-events: auto;
   }
-}
 
-@keyframes slideInFromRight {
-  from {
+  .mobile-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: var(--z-overlay);
+  }
+
+  /* Low-end devices: skip the backdrop blur */
+  @media (max-width: 768px) and (max-resolution: 150dpi) {
+    .mobile-menu-backdrop {
+      backdrop-filter: none !important;
+      background-color: rgba(0, 0, 0, 0.9) !important;
+    }
+  }
+
+  .mobile-menu-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 75%;
+    max-width: 24rem;
+    background-color: var(--color-navy);
+    padding: 2.5rem;
+    z-index: var(--z-modal);
     transform: translateX(100%);
-    opacity: 0;
+    transition: transform 0.3s ease-in-out;
+    border-left: 2px solid rgba(0, 212, 255, 0.2);
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5);
   }
-  to {
+
+  .mobile-menu-overlay.open .mobile-menu-panel {
     transform: translateX(0);
-    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu-overlay,
+    .mobile-menu-panel {
+      transition: none !important;
+    }
+  }
+
+  .mobile-menu-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.5rem;
+    color: white;
+    background: transparent;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+
+  .mobile-menu-close:hover {
+    color: var(--color-electric-cyan);
+  }
+
+  .mobile-menu-close:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-electric-cyan);
+  }
+
+  .mobile-nav-item {
+    animation: fadeInUp 0.3s ease-out both;
+  }
+
+  /* Staggered entrances: listed in full so tooling can see every class name */
+  .animate-delay-1 {
+    animation-delay: 100ms;
+  }
+  .animate-delay-2 {
+    animation-delay: 200ms;
+  }
+  .animate-delay-3 {
+    animation-delay: 300ms;
+  }
+  .animate-delay-4 {
+    animation-delay: 400ms;
+  }
+  .animate-delay-5 {
+    animation-delay: 500ms;
+  }
+
+  .animate-stagger-fade-in {
+    animation: fadeInUp var(--animation-duration-normal) ease-out both;
+  }
+
+  /* Layout entrances, played once on first load (the layout persists across navigations) */
+  .sidebar-enter-left {
+    animation: fadeInFromLeft var(--animation-duration-slow) ease-out 1.5s both;
+  }
+
+  .sidebar-enter-right {
+    animation: fadeInFromRight var(--animation-duration-slow) ease-out 1.5s both;
+  }
+
+  .footer-enter {
+    animation: fadeInUp var(--animation-duration-slower) ease-in-out 2s both;
+  }
+
+  /*
+   * Page transitions: React <ViewTransition> on each page (page-transition.tsx).
+   * The old page fades up and out, then the new one fades up and in. The rest
+   * (footer, starfield) is in the root snapshot, which swaps without animating
+   * so the starfield keeps moving. The fixed header and sidebars get their own
+   * names and sit above the page content while it animates.
+   */
+  .vt-site-header {
+    view-transition-name: site-header;
+  }
+
+  .vt-left-sidebar {
+    view-transition-name: left-sidebar;
+  }
+
+  .vt-right-sidebar {
+    view-transition-name: right-sidebar;
   }
 }
 
-@keyframes slideOutToRight {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
-/* Header Animation - Now using Tailwind animation */
-.app-header-animation {
-  animation: slideInFromTop var(--animation-duration-slow) ease-out;
-}
-
-/* Navigation item animation - Keep as component-specific */
-.nav-item {
-  animation: fadeInUp var(--animation-duration-normal) ease-out both;
-}
-
-/* Active nav link indicator - Complex pseudo-element, keep as CSS */
-.nav-link[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0.25rem;
-  height: 0.25rem;
-  background-color: var(--color-electric-cyan);
-  border-radius: 50%;
-}
-
-/* Mobile menu overlay state management - Complex conditional styles */
-.mobile-menu-overlay {
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease-in-out;
-}
-
-.mobile-menu-overlay.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.mobile-menu-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(4px);
-  z-index: var(--z-overlay);
-}
-
-.mobile-menu-panel {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 75%;
-  max-width: 24rem;
-  background-color: var(--color-navy);
-  padding: 2.5rem;
-  z-index: var(--z-modal);
-  transform: translateX(100%);
-  transition: transform 0.3s ease-in-out;
-  border-left: 2px solid rgba(0, 212, 255, 0.2);
-  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5);
-}
-
-.mobile-menu-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  padding: 0.5rem;
-  color: white;
-  background: transparent;
-  border: none;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  transition: color 0.3s ease;
-}
-
-.mobile-menu-close:hover {
-  color: var(--color-electric-cyan);
-}
-
-.mobile-menu-close:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--color-electric-cyan);
-}
-
-.mobile-menu-overlay.open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.mobile-menu-overlay.open .mobile-menu-panel {
-  transform: translateX(0);
-}
-
-/* Mobile navigation item animation */
-.mobile-nav-item {
-  animation: fadeInUp 0.3s ease-out both;
-}
-
-/* Animation delay utilities for staggered animations */
-.animate-delay-1 {
-  animation-delay: 100ms;
-}
-.animate-delay-2 {
-  animation-delay: 200ms;
-}
-.animate-delay-3 {
-  animation-delay: 300ms;
-}
-.animate-delay-4 {
-  animation-delay: 400ms;
-}
-.animate-delay-5 {
-  animation-delay: 500ms;
-}
-
-/* Staggered fade-in-up animation for page elements */
-.animate-stagger-fade-in {
-  animation: fadeInUp var(--animation-duration-normal) ease-out both;
-}
-
-/* Layout entrances, played once on first load (the layout persists across navigations) */
-@keyframes fadeInFromLeft {
-  from {
-    transform: translateX(-20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes fadeInFromRight {
-  from {
-    transform: translateX(20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-.sidebar-enter-left {
-  animation: fadeInFromLeft var(--animation-duration-slow) ease-out 1.5s both;
-}
-
-.sidebar-enter-right {
-  animation: fadeInFromRight var(--animation-duration-slow) ease-out 1.5s both;
-}
-
-.footer-enter {
-  animation: fadeInUp var(--animation-duration-slower) ease-in-out 2s both;
-}
-
-/*
- * Page transitions: React <ViewTransition> on each page (page-transition.tsx).
- * The old page fades up and out, then the new one fades up and in. The rest
- * (footer, starfield) is in the root snapshot, which swaps without animating
- * so the starfield keeps moving. The fixed header and sidebars get their own
- * names and sit above the page content while it animates.
- */
-.vt-site-header {
-  view-transition-name: site-header;
-}
-
-.vt-left-sidebar {
-  view-transition-name: left-sidebar;
-}
-
-.vt-right-sidebar {
-  view-transition-name: right-sidebar;
-}
-
+/* View-transition pseudo-elements (not affected by utilities) */
 ::view-transition-group(site-header),
 ::view-transition-group(left-sidebar),
 ::view-transition-group(right-sidebar) {
@@ -600,6 +413,68 @@ select {
   pointer-events: none;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Utilities                                                                */
+/* ------------------------------------------------------------------------ */
+@utility transition-standard {
+  @apply transition-all duration-300;
+}
+
+@utility transition-colors-standard {
+  @apply transition-colors duration-300;
+}
+
+@utility flex-center {
+  @apply flex items-center justify-center;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Keyframes                                                                */
+/* ------------------------------------------------------------------------ */
+@keyframes slideInFromTop {
+  from {
+    transform: translateY(-100px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInFromLeft {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInFromRight {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 @keyframes page-fade-out {
   to {
     opacity: 0;
@@ -611,38 +486,5 @@ select {
   from {
     opacity: 0;
     translate: 0 10px;
-  }
-}
-
-/* Timeline track glow effect for industrial aesthetic */
-.timeline-entry {
-  border-image: linear-gradient(to bottom, rgba(0, 212, 255, 0.3), rgba(0, 212, 255, 0.1)) 1;
-}
-
-/* Optimized mobile menu backdrop for low-end devices */
-@media (max-width: 768px) and (max-resolution: 150dpi) {
-  .mobile-menu-backdrop {
-    backdrop-filter: none !important;
-    background-color: rgba(0, 0, 0, 0.9) !important;
-  }
-}
-
-/* Custom animations for UI components */
-/* Common utility classes for consistent transitions */
-@layer utilities {
-  .transition-standard {
-    @apply transition-all duration-300;
-  }
-
-  .transition-colors-standard {
-    @apply transition-colors duration-300;
-  }
-
-  .transition-fast {
-    @apply transition-all duration-200;
-  }
-
-  .flex-center {
-    @apply flex items-center justify-center;
   }
 }

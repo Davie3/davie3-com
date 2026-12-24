@@ -1,8 +1,6 @@
 import type { NavLink } from '@/types/config-types';
 
-export type { NavLink };
-
-export const NAV_LINKS: NavLink[] = [
+export const NAV_LINKS: readonly NavLink[] = [
   { name: 'Home', href: '/' },
   { name: 'About', href: '/about' },
   { name: 'Portfolio', href: '/portfolio' },

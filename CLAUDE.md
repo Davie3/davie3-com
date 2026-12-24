@@ -27,7 +27,7 @@ src/constants/    config/*-config.ts, pages/*-page.ts (page copy), shared.ts, ur
 src/lib/          fonts.ts, github.ts (portfolio repos), utils/*.ts (+ colocated *.test.ts)
 src/templates/    email/contact-form.ts (HTML email body)
 src/types/        *-types.ts (Zod schemas + inferred types)
-src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server)
+src/env.ts        Zod-validated env, server only (`import 'server-only'`): `shouldEnableAnalytics`, `getServerEnv()`
 ```
 
 ## Rules
@@ -38,9 +38,11 @@ src/env.ts        Zod-validated env: `env` (client) and `getServerEnv()` (server
 - Cache Components is on: no `dynamic`/`revalidate` segment configs. Cache data and UI with `'use cache'` + `cacheLife`. Reading the clock or `Math.random()` during render fails the prerender: do it inside `'use cache'` or in an effect.
 - `typedRoutes` is on: internal `href`s are checked against the routes; type route strings in config as `Route` from `next`. Use `<a>` for external links.
 - kebab-case filenames; named exports for components (routes use the default exports Next requires); explicit `JSX.Element` return types.
-- Copy and config go in `src/constants/`, not inline in components.
-- Classes via `cn()` from `src/lib/utils/class-utils.ts`. Colors are CSS variables in `src/app/globals.css`.
-- Tailwind 4 fails silently: an unknown class generates no CSS and raises no error, and `tailwind.config.*` is ignored without `@config`. Custom names (`text-electric-cyan`, `font-display`) work only if `globals.css` defines them in `@theme`. Check there first; otherwise reference the variable (`text-(--color-electric-cyan)`). Extend the theme in `@theme`, never a JS config.
+- Copy and config go in `src/constants/`, not inline in components. Page metadata comes from `pageMetadata()` in `constants/config/site-metadata.ts`: Next merges metadata shallowly, so a page that sets only `title` inherits the home page's canonical URL and OpenGraph tags. Page titles leave out the name; the root template adds it.
+- Classes via `cn()` from `src/lib/utils/class-utils.ts`. The palette is Tailwind theme colors (`@theme` in `src/app/globals.css`): use `text-electric-cyan`, `bg-navy`, `from-safety-orange/20`, or `var(--color-*)` in CSS.
+- Tailwind 4 fails silently: an unknown class generates no CSS and raises no error, and `tailwind.config.*` is ignored without `@config`. Custom names work only if `globals.css` defines them in `@theme`; check there first. Extend the theme in `@theme`, never a JS config.
+- CSS in `globals.css` goes in a layer: element defaults in `@layer base`, named classes in `@layer components`, custom utilities as `@utility`. Unlayered CSS beats every Tailwind utility, so utilities on those elements would silently do nothing.
+- Client components read `process.env.NEXT_PUBLIC_*` directly (Next inlines them); never import `@/env` there, it's server-only.
 - `npm run lint` fails on unknown, conflicting or runtime-built classes (`better-tailwindcss`); plain classes defined in `globals.css` are allowed automatically. Write full class names, not `animate-delay-${n}`. Don't silence the rule by adding names to its ignore list. Lint can't judge appearance, so check styling changes in the browser.
 - Animations: CSS keyframes in `globals.css`; page transitions are React's `<ViewTransition>` via `PageTransition` (wrap each page, not the layout). Respect `prefers-reduced-motion`.
 - Import order is enforced by `import-x/order` (externals → `@/` internals → relative → types); let `npm run fix` sort it.
