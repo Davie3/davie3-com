@@ -20,3 +20,8 @@ export const CONTACT_FORM_CONSTRAINTS = {
     MAX_LENGTH: 2000,
   },
 } as const;
+
+/**
+ * Hidden input the Turnstile widget adds to its form, holding the token.
+ */
+export const TURNSTILE_RESPONSE_FIELD = 'cf-turnstile-response';

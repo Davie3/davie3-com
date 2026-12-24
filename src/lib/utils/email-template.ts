@@ -1,8 +1,6 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
 import { EMAIL_CONFIG } from '@/constants/config/email-config';
 import { escapeHtml } from '@/lib/utils/sanitize';
+import { CONTACT_FORM_EMAIL_TEMPLATE } from '@/templates/email/contact-form';
 
 import type { ContactFormTemplateData } from '@/types/email-types';
 
@@ -15,9 +13,6 @@ import type { ContactFormTemplateData } from '@/types/email-types';
  * `<br>` tags (escaping after would neutralize the breaks).
  */
 export const renderContactFormTemplate = (data: ContactFormTemplateData): string => {
-  const templatePath = join(process.cwd(), 'src/templates/email/contact-form.html');
-  const template = readFileSync(templatePath, 'utf-8');
-
   // Escape, then convert newlines to HTML breaks for proper email display.
   const messageWithBreaks = escapeHtml(data.message).replace(/\n/g, '<br>');
 
@@ -30,8 +25,7 @@ export const renderContactFormTemplate = (data: ContactFormTemplateData): string
   // whitespace. Consume that surrounding whitespace in the match (the formatter
   // keeps the placeholder on its own indented line) so only the sender's text
   // — and its internal breaks — survives.
-  return template
-    .replace(/\{\{name\}\}/g, () => escapeHtml(data.name))
+  return CONTACT_FORM_EMAIL_TEMPLATE.replace(/\{\{name\}\}/g, () => escapeHtml(data.name))
     .replace(/\{\{email\}\}/g, () => escapeHtml(data.email))
     .replace(/\{\{subject\}\}/g, () => escapeHtml(data.subject))
     .replace(/>\s*\{\{message\}\}\s*<\/div>/, () => `>${messageWithBreaks}</div>`)

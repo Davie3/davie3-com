@@ -4,18 +4,20 @@ import { Turnstile as ReactTurnstile } from '@marsidev/react-turnstile';
 
 import { env } from '@/env';
 
-import type { TurnstileProps } from '@marsidev/react-turnstile';
-import type { JSX } from 'react';
+import type { TurnstileInstance, TurnstileProps } from '@marsidev/react-turnstile';
+import type { JSX, Ref } from 'react';
+
+type Props = Omit<TurnstileProps, 'siteKey'> & {
+  siteKey?: string;
+  ref?: Ref<TurnstileInstance | undefined>;
+};
 
 /**
- * Cloudflare Turnstile component.
- *
- * @param {TurnstileProps} props - The props for the Turnstile component.
- * @returns {JSX.Element} The rendered Turnstile component.
+ * Cloudflare Turnstile widget. Inside a `<form>` it adds a hidden
+ * `cf-turnstile-response` input holding the token.
  */
-export function Turnstile({
-  siteKey,
-  ...props
-}: Omit<TurnstileProps, 'siteKey'> & { siteKey?: string }): JSX.Element {
-  return <ReactTurnstile siteKey={siteKey ?? env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} {...props} />;
+export function Turnstile({ siteKey, ref, ...props }: Props): JSX.Element {
+  return (
+    <ReactTurnstile ref={ref} siteKey={siteKey ?? env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} {...props} />
+  );
 }

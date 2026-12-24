@@ -5,9 +5,9 @@ import type { JSX } from 'react';
 
 /**
  * Analytics provider.
- * Renders analytics components unconditionally; each child suppresses its own
- * blocked-script errors, so a blocked beacon fails silently without disabling
- * the others. Environment gating is handled at the parent level (layout.tsx).
+ * Renders analytics components unconditionally; each loads independently, so
+ * a blocked beacon doesn't disable the others. Environment gating is handled
+ * at the parent level (layout.tsx).
  */
 export function AnalyticsProvider(): JSX.Element {
   return (

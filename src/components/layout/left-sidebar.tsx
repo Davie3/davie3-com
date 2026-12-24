@@ -1,25 +1,12 @@
-'use client';
-
-import { motion, useReducedMotion } from 'motion/react';
-
-import { ANIMATION_DURATIONS } from '@/constants/config/animation-config';
 import { SOCIAL_LINKS_DATA } from '@/constants/config/social-config';
 import { getSocialIcon } from '@/utils/social-icons';
 
 import type { JSX } from 'react';
 
 export function LeftSidebar(): JSX.Element {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
-    <motion.aside
-      className="fixed bottom-0 left-10 z-40 hidden w-10 flex-col items-center md:flex"
-      initial={{ opacity: 0, x: shouldReduceMotion ? 0 : -20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{
-        duration: ANIMATION_DURATIONS.SLOW,
-        delay: shouldReduceMotion ? 0 : 1.5,
-      }}
+    <aside
+      className="sidebar-enter-left vt-left-sidebar fixed bottom-0 left-10 z-40 hidden w-10 flex-col items-center md:flex"
       aria-label="Social media links"
     >
       <div className="flex flex-col items-center gap-6">
@@ -37,6 +24,6 @@ export function LeftSidebar(): JSX.Element {
         ))}
       </div>
       <div className="mt-6 h-24 w-px bg-[color:var(--color-slate-dark)]" aria-hidden="true"></div>
-    </motion.aside>
+    </aside>
   );
 }

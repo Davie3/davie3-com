@@ -2,6 +2,8 @@
  * Configuration-related type definitions.
  */
 
+import type { Route } from 'next';
+
 export type LayerType = 'background' | 'middle' | 'foreground';
 
 export type CanvasStar = {
@@ -31,10 +33,7 @@ export type ShootingStar = {
 
 export type NavLink = {
   readonly name: string;
-  readonly href: string;
+  /** Checked against the app's routes (`typedRoutes`). */
+  readonly href: Route;
   readonly openInNewTab?: boolean;
-};
-
-export type GitHubConfig = {
-  readonly revalidateInterval: number;
 };

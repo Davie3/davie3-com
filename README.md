@@ -6,9 +6,9 @@ Visit [davie3.com](https://davie3.com)
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router), React 19
-- **Language:** TypeScript (strict)
-- **Styling:** Tailwind CSS 4, Motion
+- **Framework:** Next.js 16 (App Router, Cache Components, server actions), React 19 with the React Compiler
+- **Language:** TypeScript (strict, typed routes)
+- **Styling:** Tailwind CSS 4, React view transitions
 - **CDN/Security:** Cloudflare (CDN, Turnstile)
 - **Deployment:** Vercel
 - **Analytics:** Cloudflare Web Analytics, Vercel Analytics & Speed Insights
@@ -16,8 +16,8 @@ Visit [davie3.com](https://davie3.com)
 ## Features
 
 - Responsive "Midnight Industrial" design with a canvas starfield and page transitions
-- Contact form with Cloudflare Turnstile protection and SendGrid delivery
-- Portfolio with live GitHub repositories (revalidated hourly)
+- Contact form as a server action, with Cloudflare Turnstile protection and SendGrid delivery
+- Portfolio with live GitHub repositories (cached for an hour)
 - Privacy policy
 - SEO: metadata, JSON-LD, sitemap, robots, `llms.txt` and `llms-full.txt`
 - Server components by default, with client components only where interaction needs them

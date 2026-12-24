@@ -1,4 +1,11 @@
-<!doctype html>
+/**
+ * HTML body of the contact-form email. `{{name}}`, `{{email}}`, `{{subject}}`,
+ * `{{message}}` and `{{timestamp}}` are filled in by `renderContactFormTemplate`.
+ *
+ * A module rather than an .html file read from disk, so it's bundled with the
+ * server code and nothing touches the filesystem per request.
+ */
+export const CONTACT_FORM_EMAIL_TEMPLATE = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -200,3 +207,4 @@
     </table>
   </body>
 </html>
+`;

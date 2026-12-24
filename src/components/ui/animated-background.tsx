@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { CANVAS_CONFIG } from '@/constants/config/animation-config';
 import { drawShootingStar, isInViewport } from '@/lib/utils/canvas-utils';
@@ -13,43 +13,47 @@ import { SpriteRenderer } from '@/lib/utils/sprite-renderer';
 
 import type { JSX } from 'react';
 
+type Particles = {
+  stars: Record<keyof typeof CANVAS_CONFIG.layers, ReturnType<typeof generateStarsByLayer>>;
+  shootingStarPool: ShootingStarPool;
+};
+
+/**
+ * Stars are random, so they're generated in the browser only (in the effect):
+ * a random value during render can't be baked into the prerendered HTML.
+ */
+function createParticles(width: number, height: number): Particles {
+  return {
+    stars: {
+      background: generateStarsByLayer(
+        CANVAS_CONFIG.layers.background.particleCount,
+        'background',
+        width,
+        height,
+      ),
+      middle: generateStarsByLayer(
+        CANVAS_CONFIG.layers.middle.particleCount,
+        'middle',
+        width,
+        height,
+      ),
+      foreground: generateStarsByLayer(
+        CANVAS_CONFIG.layers.foreground.particleCount,
+        'foreground',
+        width,
+        height,
+      ),
+    },
+    shootingStarPool: new ShootingStarPool(5),
+  };
+}
+
 export function AnimatedBackground(): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameRef = useRef<number>(0);
   const lastFrameTimeRef = useRef<number>(0);
   const scrollYRef = useRef<number>(0);
-
-  // Initialize particles and sprite renderer once on mount
-  const [particles] = useState(() => {
-    const width = typeof window !== 'undefined' ? window.innerWidth : 1920;
-    const height = typeof window !== 'undefined' ? window.innerHeight : 1080;
-
-    return {
-      stars: {
-        background: generateStarsByLayer(
-          CANVAS_CONFIG.layers.background.particleCount,
-          'background',
-          width,
-          height,
-        ),
-        middle: generateStarsByLayer(
-          CANVAS_CONFIG.layers.middle.particleCount,
-          'middle',
-          width,
-          height,
-        ),
-        foreground: generateStarsByLayer(
-          CANVAS_CONFIG.layers.foreground.particleCount,
-          'foreground',
-          width,
-          height,
-        ),
-      },
-      shootingStarPool: new ShootingStarPool(5),
-    };
-  });
-
-  // Initialize sprite renderer (will be created on client-side only)
+  const particlesRef = useRef<Particles | null>(null);
   const spriteRendererRef = useRef<SpriteRenderer | null>(null);
 
   useEffect(() => {
@@ -58,6 +62,9 @@ export function AnimatedBackground(): JSX.Element {
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    particlesRef.current ??= createParticles(window.innerWidth, window.innerHeight);
+    const particles = particlesRef.current;
 
     // Initialize sprite renderer on client-side only (avoid SSR issues)
     if (!spriteRendererRef.current) {
@@ -154,7 +161,7 @@ export function AnimatedBackground(): JSX.Element {
       window.removeEventListener('resize', resizeCanvas);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, [particles]);
+  }, []);
 
   return (
     <canvas

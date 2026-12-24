@@ -64,7 +64,7 @@
   --z-modal: 200;
   --z-grain: 300; /* Grain texture overlay - top layer, non-interactive */
 
-  /* Animation Durations - Aligned with animation-config.ts */
+  /* Animation Durations */
   --animation-duration-fast: 0.2s; /* FAST */
   --animation-duration-normal: 0.3s; /* NORMAL */
   --animation-duration-medium: 0.4s; /* MEDIUM */
@@ -286,6 +286,21 @@ select {
   .nav-item {
     animation: none !important;
   }
+
+  /* Delayed entrances: show at once instead of after the delay */
+  .sidebar-enter-left,
+  .sidebar-enter-right,
+  .footer-enter {
+    animation: none !important;
+  }
+
+  /* Page transitions swap instantly */
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
 
 /* High contrast mode support */
@@ -488,6 +503,115 @@ select {
 /* Staggered fade-in-up animation for page elements */
 .animate-stagger-fade-in {
   animation: fadeInUp var(--animation-duration-normal) ease-out both;
+}
+
+/* Layout entrances, played once on first load (the layout persists across navigations) */
+@keyframes fadeInFromLeft {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInFromRight {
+  from {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.sidebar-enter-left {
+  animation: fadeInFromLeft var(--animation-duration-slow) ease-out 1.5s both;
+}
+
+.sidebar-enter-right {
+  animation: fadeInFromRight var(--animation-duration-slow) ease-out 1.5s both;
+}
+
+.footer-enter {
+  animation: fadeInUp var(--animation-duration-slower) ease-in-out 2s both;
+}
+
+/*
+ * Page transitions: React <ViewTransition> on each page (page-transition.tsx).
+ * The old page fades up and out, then the new one fades up and in. The rest
+ * (footer, starfield) is in the root snapshot, which swaps without animating
+ * so the starfield keeps moving. The fixed header and sidebars get their own
+ * names and sit above the page content while it animates.
+ */
+.vt-site-header {
+  view-transition-name: site-header;
+}
+
+.vt-left-sidebar {
+  view-transition-name: left-sidebar;
+}
+
+.vt-right-sidebar {
+  view-transition-name: right-sidebar;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(left-sidebar),
+::view-transition-group(right-sidebar) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(left-sidebar),
+::view-transition-old(right-sidebar) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(left-sidebar),
+::view-transition-new(right-sidebar) {
+  animation: none;
+}
+
+::view-transition-old(.page-exit) {
+  animation: var(--animation-duration-fast) ease-in both page-fade-out;
+}
+
+::view-transition-new(.page-enter) {
+  animation: var(--animation-duration-normal) ease-out var(--animation-duration-fast) both
+    page-fade-in;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Clicks during a transition reach the page instead of the overlay */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
 }
 
 /* Timeline track glow effect for industrial aesthetic */

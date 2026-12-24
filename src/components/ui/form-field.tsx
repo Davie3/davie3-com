@@ -1,12 +1,8 @@
-'use client';
-
-import { forwardRef } from 'react';
-
 import { cn } from '@/lib/utils/class-utils';
 
 import { Label } from './label';
 
-import type { ReactNode } from 'react';
+import type { ComponentProps, JSX, ReactNode } from 'react';
 
 type FormFieldProps = {
   label: string;
@@ -16,30 +12,35 @@ type FormFieldProps = {
   helperText?: string;
   className?: string;
   children: ReactNode;
-} & React.HTMLAttributes<HTMLDivElement>;
+} & ComponentProps<'div'>;
 
-export const FormField = forwardRef<HTMLDivElement, FormFieldProps>(
-  ({ label, name, error, required = false, helperText, className, children, ...props }, ref) => {
-    return (
-      <div ref={ref} className={cn('space-y-2', className)} {...props}>
-        <Label htmlFor={name} required={required} helperText={!error ? helperText : undefined}>
-          {label}
-        </Label>
+export function FormField({
+  label,
+  name,
+  error,
+  required = false,
+  helperText,
+  className,
+  children,
+  ...props
+}: FormFieldProps): JSX.Element {
+  return (
+    <div className={cn('space-y-2', className)} {...props}>
+      <Label htmlFor={name} required={required} helperText={!error ? helperText : undefined}>
+        {label}
+      </Label>
 
-        {children}
+      {children}
 
-        {error && (
-          <p
-            id={`${name}-error`}
-            className="animate-[slideIn_0.2s_ease-out] text-sm font-medium"
-            role="alert"
-          >
-            {error}
-          </p>
-        )}
-      </div>
-    );
-  },
-);
-
-FormField.displayName = 'FormField';
+      {error && (
+        <p
+          id={`${name}-error`}
+          className="animate-[slideIn_0.2s_ease-out] text-sm font-medium"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

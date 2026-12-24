@@ -1,11 +1,9 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleCheck, Mail, MessageSquare, User } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useActionState, useEffect, useRef, useState } from 'react';
 
+import { sendContactMessage } from '@/app/contact/actions';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,312 +11,244 @@ import { FormField } from '@/components/ui/form-field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Turnstile } from '@/components/ui/turnstile-widget';
-import { ANIMATION_DURATIONS } from '@/constants/config/animation-config';
 import { CONTACT_FORM_CONSTRAINTS } from '@/constants/config/form-config';
 import { CONTACT_FORM } from '@/constants/pages/contact-page';
 import { FORM_MESSAGES } from '@/constants/ui-components';
-import { INTERNAL_ROUTES } from '@/constants/urls';
-import { CONTACT_FORM_SCHEMA } from '@/types/form-types';
+import { CONTACT_FORM_FIELD_NAMES, readContactFormValues } from '@/lib/utils/form-data-utils';
 
-import type { ContactFormValues } from '@/types/form-types';
+import type { ContactFormField, ContactFormState } from '@/types/form-types';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import type { JSX } from 'react';
-import type { Control, UseFormRegister } from 'react-hook-form';
 
-type MessageFieldProps = {
-  control: Control<ContactFormValues>;
-  register: UseFormRegister<ContactFormValues>;
-  hasError: boolean;
-};
-
-function MessageField({ control, register, hasError }: MessageFieldProps): JSX.Element {
-  const messageValue = useWatch({ control, name: 'message', defaultValue: '' });
-
-  return (
-    <Textarea
-      id="message"
-      {...register('message')}
-      variant={hasError ? 'error' : 'default'}
-      placeholder={CONTACT_FORM.PLACEHOLDER_MESSAGE}
-      rows={6}
-      maxLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MAX_LENGTH}
-      showCharCount
-      value={messageValue}
-    />
-  );
-}
+const INITIAL_STATE: ContactFormState = { status: 'idle' };
 
 /**
- * Client-side contact form component with validation and submission handling.
- *
- * @returns The rendered contact form.
+ * Calls the server action, turning a failed request (rate limit, timeout,
+ * offline) into the form's error state instead of an error page, so the
+ * visitor keeps what they typed.
  */
-export default function ContactForm(): JSX.Element {
-  const [formStatus, setFormStatus] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [token, setToken] = useState<string>('');
-  const [captchaError, setCaptchaError] = useState<string | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+async function submitContactForm(
+  previous: ContactFormState,
+  formData: FormData,
+): Promise<ContactFormState> {
+  try {
+    return await sendContactMessage(previous, formData);
+  } catch {
+    return { status: 'error', values: readContactFormValues(formData) };
+  }
+}
 
-  // Conditional variants based on motion preference
-  const formVariantsResponsive = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: ANIMATION_DURATIONS.MEDIUM,
-        staggerChildren: shouldReduceMotion ? 0 : 0.1,
-      },
-    },
-  };
+type ContactFormBodyProps = {
+  onReset: () => void;
+};
 
-  const fieldVariantsResponsive = {
-    hidden: { opacity: 0, x: shouldReduceMotion ? 0 : -20 },
-    visible: { opacity: 1, x: 0 },
-  };
+function ContactFormBody({ onReset }: ContactFormBodyProps): JSX.Element {
+  const [state, formAction, isPending] = useActionState(submitContactForm, INITIAL_STATE);
+  const [messageLength, setMessageLength] = useState(0);
+  const [dismissedState, setDismissedState] = useState<ContactFormState | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const turnstileRef = useRef<TurnstileInstance>(undefined);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-    control,
-  } = useForm<ContactFormValues>({
-    resolver: zodResolver(CONTACT_FORM_SCHEMA),
-  });
-
-  const onSubmit = async (data: ContactFormValues) => {
-    if (!token) {
-      setCaptchaError(CONTACT_FORM.CAPTCHA_ERROR);
-      return;
+  useEffect(() => {
+    // A Turnstile token is single-use. Validation failures never reach
+    // siteverify, so only a captcha or send failure needs a new one.
+    if (state.status === 'captcha' || state.status === 'error') {
+      turnstileRef.current?.reset();
     }
-    setIsSubmitting(true);
-    setFormStatus(null);
-    setCaptchaError(null);
 
-    try {
-      const response = await fetch(INTERNAL_ROUTES.API_CONTACT, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ ...data, token }),
-      });
-
-      if (!response.ok) {
-        throw new Error(FORM_MESSAGES.ERROR);
-      }
-
-      setFormStatus(FORM_MESSAGES.SUCCESS);
-      reset();
-      setToken('');
-      setCaptchaError(null);
-    } catch {
-      setFormStatus(FORM_MESSAGES.ERROR);
-    } finally {
-      setIsSubmitting(false);
+    // Errors only the server catches (e.g. mismatched emails): focus the first one.
+    if (state.status === 'invalid') {
+      const firstInvalid = CONTACT_FORM_FIELD_NAMES.find((field) => state.fieldErrors?.[field]);
+      const element = firstInvalid && formRef.current?.elements.namedItem(firstInvalid);
+      if (element instanceof HTMLElement) element.focus();
     }
-  };
+  }, [state]);
 
-  const resetForm = () => {
-    setFormStatus(null);
-    reset();
-    setToken('');
-    setCaptchaError(null);
-  };
-
-  // Success state
-  if (formStatus === FORM_MESSAGES.SUCCESS) {
+  if (state.status === 'success') {
     return (
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{
-          type: 'spring',
-          duration: ANIMATION_DURATIONS.SPRING,
-          bounce: 0.3,
-        }}
-      >
-        <Card variant="elevated" className="mx-auto max-w-3xl">
-          <CardContent className="space-y-6 py-12 text-center">
-            <div className="flex-center mx-auto h-20 w-20 rounded-lg border-2">
-              <CircleCheck className="h-10 w-10" />
-            </div>
-            <div className="space-y-3">
-              <h3 className="text-3xl">{CONTACT_FORM.SUCCESS_HEADING}</h3>
-              <p className="text-lg">{CONTACT_FORM.SUCCESS_MESSAGE}</p>
-            </div>
-            <Button onClick={resetForm} variant="outline" size="lg" className="mx-auto">
-              {CONTACT_FORM.SUCCESS_BUTTON}
-            </Button>
-          </CardContent>
-        </Card>
-      </motion.div>
+      <Card variant="elevated" className="animate-stagger-fade-in mx-auto max-w-3xl">
+        <CardContent className="space-y-6 py-12 text-center">
+          <div className="flex-center mx-auto h-20 w-20 rounded-lg border-2">
+            <CircleCheck className="h-10 w-10" />
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-3xl">{CONTACT_FORM.SUCCESS_HEADING}</h3>
+            <p className="text-lg">{CONTACT_FORM.SUCCESS_MESSAGE}</p>
+          </div>
+          <Button onClick={onReset} variant="outline" size="lg" className="mx-auto">
+            {CONTACT_FORM.SUCCESS_BUTTON}
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 
-  // Form state
+  const values = state.status === 'idle' ? undefined : state.values;
+  const fieldErrors = state.status === 'idle' ? undefined : state.fieldErrors;
+  const errorFor = (field: ContactFormField): string | undefined => fieldErrors?.[field]?.[0];
+  const showCaptchaError = state.status === 'captcha' && dismissedState !== state;
+
   return (
-    <Card variant="glass" className="mx-auto max-w-3xl">
+    <Card variant="glass" className="animate-stagger-fade-in mx-auto max-w-3xl">
       <CardContent>
-        <motion.form
-          onSubmit={(e) => {
-            void handleSubmit(onSubmit)(e);
-          }}
-          className="space-y-6"
-          variants={formVariantsResponsive}
-          initial="hidden"
-          animate="visible"
-        >
-          <motion.div variants={fieldVariantsResponsive}>
+        <form ref={formRef} action={formAction} className="space-y-6">
+          {/* Locked while sending: React resets the fields to the echoed values afterwards, so edits made meanwhile would be lost */}
+          <fieldset disabled={isPending} className="min-w-0 space-y-6">
             <FormField
               label={CONTACT_FORM.LABEL_NAME}
               name="name"
-              error={errors.name?.message}
+              error={errorFor('name')}
               required
             >
               <Input
                 id="name"
+                name="name"
                 type="text"
-                {...register('name')}
-                variant={errors.name ? 'error' : 'default'}
+                autoComplete="name"
+                required
+                minLength={CONTACT_FORM_CONSTRAINTS.NAME.MIN_LENGTH}
+                maxLength={CONTACT_FORM_CONSTRAINTS.NAME.MAX_LENGTH}
+                defaultValue={values?.name}
+                error={errorFor('name')}
+                variant={errorFor('name') ? 'error' : 'default'}
                 placeholder={CONTACT_FORM.PLACEHOLDER_NAME}
                 icon={<User className="h-5 w-5" />}
                 iconPosition="left"
               />
             </FormField>
-          </motion.div>
 
-          <motion.div variants={fieldVariantsResponsive}>
             <FormField
               label={CONTACT_FORM.LABEL_EMAIL}
               name="email"
-              error={errors.email?.message}
+              error={errorFor('email')}
               required
             >
               <Input
                 id="email"
+                name="email"
                 type="email"
-                {...register('email')}
-                variant={errors.email ? 'error' : 'default'}
+                autoComplete="email"
+                required
+                maxLength={CONTACT_FORM_CONSTRAINTS.EMAIL.MAX_LENGTH}
+                defaultValue={values?.email}
+                error={errorFor('email')}
+                variant={errorFor('email') ? 'error' : 'default'}
                 placeholder={CONTACT_FORM.PLACEHOLDER_EMAIL}
                 icon={<Mail className="h-5 w-5" />}
                 iconPosition="left"
               />
             </FormField>
-          </motion.div>
 
-          <motion.div variants={fieldVariantsResponsive}>
             <FormField
               label={CONTACT_FORM.LABEL_CONFIRM_EMAIL}
               name="confirmEmail"
-              error={errors.confirmEmail?.message}
+              error={errorFor('confirmEmail')}
               required
             >
               <Input
                 id="confirmEmail"
+                name="confirmEmail"
                 type="email"
-                {...register('confirmEmail')}
-                variant={errors.confirmEmail ? 'error' : 'default'}
+                autoComplete="email"
+                required
+                maxLength={CONTACT_FORM_CONSTRAINTS.EMAIL.MAX_LENGTH}
+                defaultValue={values?.confirmEmail}
+                error={errorFor('confirmEmail')}
+                variant={errorFor('confirmEmail') ? 'error' : 'default'}
                 placeholder={CONTACT_FORM.PLACEHOLDER_CONFIRM_EMAIL}
                 icon={<Mail className="h-5 w-5" />}
                 iconPosition="left"
               />
             </FormField>
-          </motion.div>
 
-          <motion.div variants={fieldVariantsResponsive}>
             <FormField
               label={CONTACT_FORM.LABEL_SUBJECT}
               name="subject"
-              error={errors.subject?.message}
+              error={errorFor('subject')}
               required
             >
               <Input
                 id="subject"
+                name="subject"
                 type="text"
-                {...register('subject')}
-                variant={errors.subject ? 'error' : 'default'}
+                required
+                minLength={CONTACT_FORM_CONSTRAINTS.SUBJECT.MIN_LENGTH}
+                maxLength={CONTACT_FORM_CONSTRAINTS.SUBJECT.MAX_LENGTH}
+                defaultValue={values?.subject}
+                error={errorFor('subject')}
+                variant={errorFor('subject') ? 'error' : 'default'}
                 placeholder={CONTACT_FORM.PLACEHOLDER_SUBJECT}
                 icon={<MessageSquare className="h-5 w-5" />}
                 iconPosition="left"
               />
             </FormField>
-          </motion.div>
 
-          <motion.div variants={fieldVariantsResponsive}>
             <FormField
               label={CONTACT_FORM.LABEL_MESSAGE}
               name="message"
-              error={errors.message?.message}
+              error={errorFor('message')}
               required
             >
-              <MessageField
-                control={control}
-                register={register}
-                hasError={Boolean(errors.message)}
+              <Textarea
+                id="message"
+                name="message"
+                required
+                minLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MIN_LENGTH}
+                maxLength={CONTACT_FORM_CONSTRAINTS.MESSAGE.MAX_LENGTH}
+                defaultValue={values?.message}
+                onChange={(event) => {
+                  setMessageLength(event.target.value.length);
+                }}
+                charCount={messageLength}
+                error={errorFor('message')}
+                variant={errorFor('message') ? 'error' : 'default'}
+                placeholder={CONTACT_FORM.PLACEHOLDER_MESSAGE}
+                rows={6}
               />
             </FormField>
-          </motion.div>
+          </fieldset>
 
-          <motion.div variants={fieldVariantsResponsive}>
-            <FormField
-              label={CONTACT_FORM.LABEL_CAPTCHA}
-              name="turnstile-captcha"
-              error={captchaError ?? undefined}
-            >
-              <div className="flex justify-center pt-2">
-                <Turnstile
-                  onSuccess={(newToken) => {
-                    setToken(newToken);
-                    setCaptchaError(null);
-                  }}
-                />
-              </div>
-            </FormField>
-          </motion.div>
+          <FormField label={CONTACT_FORM.LABEL_CAPTCHA} name="turnstile-captcha">
+            <div className="flex justify-center pt-2">
+              <Turnstile ref={turnstileRef} />
+            </div>
+          </FormField>
 
-          {captchaError && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              role="alert"
+          {showCaptchaError && (
+            <Alert
+              variant="error"
+              onDismiss={() => {
+                setDismissedState(state);
+              }}
             >
-              <Alert
-                variant="error"
-                dismissible
-                onDismiss={() => {
-                  setCaptchaError(null);
-                }}
-              >
-                {captchaError}
-              </Alert>
-            </motion.div>
+              {CONTACT_FORM.CAPTCHA_ERROR}
+            </Alert>
           )}
 
-          <motion.div variants={fieldVariantsResponsive}>
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              loading={isSubmitting}
-              className="w-full"
-            >
-              {isSubmitting ? FORM_MESSAGES.SUBMITTING : FORM_MESSAGES.SUBMIT}
-            </Button>
-          </motion.div>
+          <Button type="submit" variant="primary" size="lg" loading={isPending} className="w-full">
+            {isPending ? FORM_MESSAGES.SUBMITTING : FORM_MESSAGES.SUBMIT}
+          </Button>
 
-          {formStatus === FORM_MESSAGES.ERROR && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              role="alert"
-            >
-              <Alert variant="error">{CONTACT_FORM.ERROR_MESSAGE}</Alert>
-            </motion.div>
-          )}
-        </motion.form>
+          {state.status === 'error' && <Alert variant="error">{CONTACT_FORM.ERROR_MESSAGE}</Alert>}
+        </form>
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Contact form, submitted to the `sendContactMessage` server action.
+ * "Send another message" remounts the body, which clears the action state.
+ */
+export function ContactForm(): JSX.Element {
+  const [formKey, setFormKey] = useState(0);
+
+  return (
+    <ContactFormBody
+      key={formKey}
+      onReset={() => {
+        setFormKey((key) => key + 1);
+      }}
+    />
   );
 }
