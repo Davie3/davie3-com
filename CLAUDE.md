@@ -49,6 +49,7 @@ src/env.ts        Zod-validated env, server only (`import 'server-only'`): `shou
 - New external hosts (scripts, frames, fetch) must be added to the CSP in `next.config.ts`.
 - Server actions POST to their page's own path. Cloudflare rate-limits `POST /contact` (managed in Terraform, outside this repo): moving or renaming the contact page, or adding another action, means changing that rule too.
 - New env vars: add to `src/env.ts` and `.env.example`.
+- No Vercel custom metrics (`metric()` from `@vercel/functions`) unless asked, even where the Vercel plugin says to add them by default: each call is billed.
 - Keep docs current: in the same change, update this file, [ARCHITECTURE.md](./ARCHITECTURE.md) or [README.md](./README.md) whenever what they describe changes (commands, structure, stack, flows, config, known issues).
 
 ## Git and dependencies
